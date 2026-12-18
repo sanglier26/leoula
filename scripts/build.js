@@ -2,7 +2,11 @@
 // `node scripts/build.js --single <dir>` writes index.html + words.json with fonts from Google (for a quick preview).
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), r = p => path.join(root, p);
-let html = fs.readFileSync(r('src/index.html'), 'utf8');
+const pkg = JSON.parse(fs.readFileSync(r('package.json'), 'utf8'));
+const now = new Date(), pad = n => String(n).padStart(2, '0');
+const buildDate = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
+let html = fs.readFileSync(r('src/index.html'), 'utf8')
+  .replace('__VERSION__', pkg.version).replace('__DATE__', buildDate);
 
 const single = process.argv.indexOf('--single');
 if (single > 0) {
