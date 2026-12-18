@@ -120,7 +120,6 @@ footer a:hover{color:var(--ink)}
 .trb{font-size:13px!important;font-weight:700;width:auto!important;padding:0 6px!important;border-radius:6px!important}
 .trb[aria-pressed=false]{opacity:.45}
 .sndb{font-size:18px!important;width:44px;color:var(--ink)!important;padding:0!important}
-.fastfb .sub,.fastfb .tr,.fastfb .rule{display:none}
 .cnt{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 26px;text-align:center;position:relative;min-height:230px;display:flex;flex-direction:column;justify-content:center;transition:border-color .2s,background .2s}
 .card.okc{border-color:var(--ok)}.card.badc{border-color:var(--bad)}
@@ -490,12 +489,11 @@ function answer(g){
   if(r)rule=r.g===e.g?`<span class="rule">-${esc(r.e)} → zwykle ${r.g==='m'?'męski':'żeński'} (${Math.round(r.share*100)}% w bazie)</span>`:`<span class="rule ex">Wyjątek! -${esc(r.e)} to zwykle rodzaj ${r.g==='m'?'męski':'żeński'}</span>`;
   const main=S.set.tiles==='un'&&!cur.pl?A.indS:A.def;
   const sub=cur.pl?`${A.sing} · ${A.indS}`:(S.set.tiles==='un'?`${A.sing} · ${A.plur}`:`${A.indS} · ${A.plur}`);
-  $('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}`;
+  const auto=sess.mode==='t60'||S.set.speed==='fast';
+  if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}`;
   speak(cur.pl?A.def:A.sing);
   updBar();
-  const fast=S.set.speed==='fast';
-  $('fb').classList.toggle('fastfb',fast);
-  if(sess.mode==='t60'||fast){timer=setTimeout(next,ok?(fast?380:450):(fast?950:1300))}
+  if(auto){timer=setTimeout(next,ok?400:800)}
   else if(ok){timer=setTimeout(next,1400);$('next').classList.remove('hide')}
   else $('next').classList.remove('hide');
 }
