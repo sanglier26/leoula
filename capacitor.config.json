@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.sanglier26.leoula",
+  "appName": "Le ou la",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#1b2a4a" }
+}
