@@ -24,7 +24,13 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **W przeglądarce:** wejdź na stronę. Po pierwszej wizycie działa też bez internetu. Na telefonie: menu przeglądarki → „Dodaj do ekranu głównego”.
 - **Jako aplikacja na Androida:** pobierz `leoula.apk` z [wydań](https://github.com/sanglier26/leoula/releases), otwórz go na telefonie i zgódź się na instalację z tego źródła. Aplikacja jest podpisana własnym certyfikatem autora, więc Play Protect może pokazać ostrzeżenie — wybierz „Zainstaluj mimo to”. Wymowa w aplikacji używa syntezatora mowy Androida; jeśli nic nie słychać, doinstaluj w ustawieniach telefonu głos francuski.
 
-Postępy zapisują się lokalnie na urządzeniu. Żeby przenieść je między przeglądarką a telefonem, użyj **Ustawienia → Kopia postępów**.
+### Synchronizacja między urządzeniami
+
+W **Ustawienia → Synchronizacja** wpisz ten sam kod na każdym urządzeniu (albo wylosuj nowy na pierwszym i przepisz go na pozostałych) i kliknij **Zapisz**. Od tej pory aplikacja sama pobiera postępy przy uruchomieniu i przed każdą sesją, a wysyła je po zakończeniu sesji i przy zamykaniu aplikacji. Przy każdym słowie zostaje nowszy stan, więc można ćwiczyć na zmianę na telefonie i komputerze. Ikona ☁ w nagłówku oznacza udaną synchronizację, ⚠︎ — błąd (np. brak internetu).
+
+Kod działa jak hasło do profilu: kto go zna, widzi i zmienia te postępy. Serwer to Cloudflare Worker z bazą KV (`sync-worker/worker.js`, adres `https://leoula-sync.pturkowski.workers.dev`).
+
+Bez kodu postępy zostają tylko na danym urządzeniu; można je też przenieść ręcznie przez **Ustawienia → Kopia postępów**.
 
 ## Dane
 
@@ -50,6 +56,7 @@ Częstotliwość, rodzaj i liczba mnoga pochodzą z leksykonu [Lexique 3.83](htt
 | `scripts/build.js` | Buduje `dist/`: czcionki lokalnie (offline), lista słów, service worker. |
 | `scripts/test.js` | Sprawdza listę słów (rodzaje, kategorie, duplikaty, ranking). |
 | `android/` | Projekt Capacitor na Androida, opakowuje `dist/`. |
+| `sync-worker/worker.js` | Serwer synchronizacji (Cloudflare Worker + KV `SYNC`), scala postępy z kilku urządzeń. |
 
 ## Rozwój
 

@@ -42,7 +42,7 @@ footer a:hover{color:var(--ink)}
 .ico{width:18px;height:18px}
 </style>
 <header>
-  <div class="hd"><div class="logo"><b>Le</b> ou <i>la</i> ?</div><div class="streak" id="hdStreak"></div></div>
+  <div class="hd"><div class="logo"><b>Le</b> ou <i>la</i> ?</div><div class="streak" id="hdStreak"></div><div class="streak" id="hdSync" style="margin-left:0"></div></div>
   <nav role="tablist">
     <button role="tab" data-tab="play" aria-selected="true">Ćwicz</button>
     <button role="tab" data-tab="stats">Statystyki</button>
@@ -286,6 +286,7 @@ footer a:hover{color:var(--ink)}
 .tog input{width:24px;height:24px;accent-color:var(--acc)}
 .se textarea{width:100%;min-height:110px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
 .se .btn{padding:0 16px;margin:8px 8px 0 0}
+.syncrow{display:flex;gap:8px}.syncrow input{flex:1;font:600 17px/1.2 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:50px}.syncrow .btn{margin:0}
 .msg{font-size:14px;color:var(--ok);margin-top:8px;min-height:20px}
 .danger{color:var(--bad)!important;border-color:var(--bad)!important}
 </style>
@@ -301,6 +302,13 @@ footer a:hover{color:var(--ink)}
   <div class="opt"><label class="t">Liczba mnoga</label><div class="seg" id="sPlural"></div></div>
   <div class="opt"><label class="tog">Tłumaczenie od razu<input type="checkbox" id="sTr"></label></div>
   <div class="opt"><label class="tog">Dźwięk<input type="checkbox" id="sSpeak"></label></div>
+  <h3>Synchronizacja</h3>
+  <div class="opt">
+    <label class="t" for="syncCode">Kod synchronizacji</label>
+    <div class="syncrow"><input id="syncCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="np. LEOULA-7K3F9Q"><button class="btn pri" id="syncSave">Zapisz</button></div>
+    <button class="btn" id="syncGen">Wylosuj nowy kod</button><button class="btn" id="syncGo">Synchronizuj teraz</button><button class="btn danger" id="syncOff">Usuń kod z tego urządzenia</button>
+    <div class="msg" id="syncMsg"></div>
+  </div>
   <h3>Kopia postępów</h3>
   <div class="opt">
     <textarea id="exp" spellcheck="false" placeholder="Tu pojawi się kopia albo wklej swoją…"></textarea>
@@ -343,7 +351,50 @@ function load(d){
   if(o&&o.v===1)merge(o);
   if(!S.set.m2){if(S.set.top===1000)S.set.top=99999;S.set.m2=1}
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let dirty=false;
+function save(quiet){if(!quiet)dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* synchronizacja między urządzeniami (Cloudflare Worker leoula-sync) */
+const SYNC_URL='https://leoula-sync.pturkowski.workers.dev/p/';
+const SYNC_RE=/^[A-Z0-9_-]{6,64}$/;
+let syncing=null;
+const progress=()=>({v:1,voc:S.voc,w:S.w,days:S.days,best:S.best});
+function newerRec(x,y){if(!x)return y;if(!y)return x;const tx=x.t||0,ty=y.t||0;if(tx!==ty)return tx>ty?x:y;return(x.c||0)+(x.x||0)>=(y.c||0)+(y.x||0)?x:y}
+function mergeP(A,B){
+  A=A||{};B=B||{};const out={voc:{},w:{},days:{},best:{}},ks=o=>Object.keys(o||{});
+  for(const k of new Set([...ks(A.voc),...ks(B.voc)])){const a=A.voc?.[k],b=B.voc?.[k];if(!a||!b){out.voc[k]=a||b;continue}const m={a:newerRec(a.a,b.a),p:newerRec(a.p,b.p),i:Math.min(a.i||b.i||0,b.i||a.i||0)};if(a.k||b.k)m.k=1;out.voc[k]=m}
+  for(const k of new Set([...ks(A.w),...ks(B.w)])){const a=A.w?.[k],b=B.w?.[k];out.w[k]=!a?b:!b?a:((a.l||0)>=(b.l||0)?a:b)}
+  for(const k of new Set([...ks(A.days),...ks(B.days)])){const a=A.days?.[k]||{},b=B.days?.[k]||{};out.days[k]={n:Math.max(a.n||0,b.n||0),ok:Math.max(a.ok||0,b.ok||0),nw:Math.max(a.nw||0,b.nw||0)}}
+  for(const k of new Set([...ks(A.best),...ks(B.best)]))out.best[k]=Math.max(A.best?.[k]||0,B.best?.[k]||0);
+  return out;
+}
+function syncNow(opt={}){
+  const code=S.set.sync;if(!code)return Promise.resolve();
+  if(syncing)return syncing;
+  const body=JSON.stringify(progress()),ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),opt.timeout||8000);
+  syncing=(async()=>{
+    try{
+      const r=await fetch(SYNC_URL+encodeURIComponent(code),{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctl.signal,keepalive:!!opt.keepalive&&body.length<60000});
+      if(!r.ok)throw 0;
+      const m=mergeP(progress(),await r.json());
+      S.voc=m.voc;S.w=m.w;S.days=m.days;S.best={...S.best,...m.best};
+      dirty=false;S.set.syncAt=Date.now();S.set.syncErr='';
+    }catch(e){S.set.syncErr=navigator.onLine===false?'brak internetu':'nie udało się połączyć z serwerem'}
+    finally{clearTimeout(to);syncing=null;save(true);drawSync()}
+  })();
+  return syncing;
+}
+function drawSync(){
+  const el=$('hdSync');
+  if(el){el.textContent=!S.set.sync?'':S.set.syncErr?'⚠︎':'☁';el.title=!S.set.sync?'':S.set.syncErr?'Synchronizacja: '+S.set.syncErr:'Zsynchronizowano '+fmtTime(S.set.syncAt)}
+  if(!$('syncMsg'))return;
+  if(document.activeElement!==$('syncCode'))$('syncCode').value=S.set.sync||'';
+  $('syncOff').classList.toggle('hide',!S.set.sync);$('syncGo').classList.toggle('hide',!S.set.sync);
+  const m=$('syncMsg');m.style.color=S.set.syncErr?'var(--bad)':'';
+  m.textContent=!S.set.sync?'Synchronizacja wyłączona.':S.set.syncErr?'Błąd: '+S.set.syncErr+'.':S.set.syncAt?'Zsynchronizowano '+fmtTime(S.set.syncAt)+'.':'Łączę…';
+}
+function fmtTime(t){if(!t)return'';const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)} ${p(d.getHours())}:${p(d.getMinutes())}`}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty)syncNow({keepalive:true})});
 H?.snapshot?.(()=>({S}));
 
 const now=()=>Date.now();
@@ -491,7 +542,13 @@ $('hTr').onclick=toggleTr;$('pTr').onclick=toggleTr;
 $('hSpeed').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.set.speed=b.dataset.v;save();drawQuick()};
 $('topChips').onclick=e=>{const b=e.target.closest('[data-top]');if(!b)return;S.set.top=+b.dataset.top;save();renderHome()};
 $('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat,c=S.set.cats;S.set.cats=c.includes(k)?c.filter(x=>x!==k):[...c,k];save();renderHome()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>start(b.dataset.mode));
+let starting=false;
+async function startS(mode,list){
+  if(starting)return;starting=true;
+  try{if(S.set.sync)await syncNow({timeout:4000})}finally{starting=false}
+  start(mode,list);
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
 
 function streakDays(){let n=0,t=new Date();if(!S.days[dkey(t)]?.n)t=new Date(t-DAY);while(S.days[dkey(t)]?.n){n++;t=new Date(t-DAY)}return n}
 function renderHd(){const s=streakDays();$('hdStreak').textContent=s?`🔥 ${s} ${s===1?'dzień':'dni'} z rzędu`:''}
@@ -647,7 +704,7 @@ function answer(g){
 /* słówka */
 function vScore(item,ok){
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
-  const prev={...d};let ins=null;
+  const prev={...d};let ins=null;d.t=t;
   if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<=t){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
   else{d.x++;d.b=0;d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
   logDay(ok);sessCount(ok,e.w,item.k);save();
@@ -693,7 +750,7 @@ function introDone(known){
   if(!cur||cur.k!=='intro'||answered)return;answered=true;
   const e=cur.e,t=now();
   if(!vs(e.w)){
-    S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0},i:t,k:1}:{a:{b:0,d:t,c:0,x:0},p:{b:0,d:t,c:0,x:0},i:t};
+    S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},i:t,k:1}:{a:{b:0,d:t,c:0,x:0,t},p:{b:0,d:t,c:0,x:0,t},i:t};
     day().nw++;
   }
   if(known){const before=sess.Q.length;sess.Q=sess.Q.filter(x=>!(x.e===e&&(x.k==='a'||x.k==='p')));sess.total-=before-sess.Q.length}
@@ -736,10 +793,11 @@ function finish(){
   </div>`;
   $('play').classList.add('hide');$('sum').classList.remove('hide');
   const mode=sess.mode;
-  if(mist.length)$('sMist').onclick=()=>start('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
-  $('sAgain').onclick=()=>start(mode==='custom'?'vday':mode);
+  if(mist.length)$('sMist').onclick=()=>startS('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
+  $('sAgain').onclick=()=>startS(mode==='custom'?'vday':mode);
   $('sHome').onclick=()=>{sess=null;show('play')};
   renderHd();window.scrollTo(0,0);
+  syncNow();
 }
 
 /* statystyki */
@@ -818,17 +876,29 @@ function renderSet(){
   seg('sTiles','tiles',[['le','LE / LA'],['un','UN / UNE']]);
   seg('sPlural','plural',[['never','Nigdy'],['some','Czasem (30%)'],['always','Zawsze']]);
   $('sSpeak').checked=S.set.speak;$('sTr').checked=S.set.tr;
+  drawSync();
 }
 $('sSpeak').onchange=e=>{S.set.speak=e.target.checked;save();drawQuick()};
+function setCode(c){
+  c=String(c||'').trim().toUpperCase().replace(/\s+/g,'-');
+  if(!SYNC_RE.test(c)){$('syncMsg').style.color='var(--bad)';$('syncMsg').textContent='Kod: 6–64 znaków, tylko litery A–Z, cyfry, - i _.';return}
+  S.set.sync=c;S.set.syncAt=0;S.set.syncErr='';save(true);drawSync();
+  syncNow().then(()=>{if(tab==='set')renderSet()});
+}
+$('syncSave').onclick=()=>setCode($('syncCode').value);
+$('syncCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();setCode($('syncCode').value)}});
+$('syncGen').onclick=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(6));$('syncCode').value='LEOULA-'+[...r].map(x=>A[x%A.length]).join('');$('syncCode').focus()};
+$('syncGo').onclick=()=>syncNow();
+$('syncOff').onclick=()=>{S.set.sync='';S.set.syncAt=0;S.set.syncErr='';save(true);drawSync()};
 $('sTr').onchange=e=>{S.set.tr=e.target.checked;save();drawQuick()};
 $('bExp').onclick=()=>{const t=JSON.stringify(S);$('exp').value=t;$('exp').select();try{navigator.clipboard.writeText(t).then(()=>$('impMsg').textContent='Skopiowano do schowka.',()=>$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.')}catch(e){$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.'}};
-$('bImp').onclick=()=>{try{const o=JSON.parse($('exp').value);if(o.v!==1||!(o.w||o.voc))throw 0;merge(o);save();$('impMsg').style.color='';$('impMsg').textContent=`Wczytano postępy (${Object.keys(S.voc).length} słów w nauce).`;renderSet()}catch(e){$('impMsg').style.color='var(--bad)';$('impMsg').textContent='To nie wygląda na kopię z tej aplikacji.'}};
+$('bImp').onclick=()=>{try{const o=JSON.parse($('exp').value);if(o.v!==1||!(o.w||o.voc))throw 0;const keepSet=S.set;merge(o);S.set={...S.set,sync:keepSet.sync,syncAt:keepSet.syncAt,syncErr:keepSet.syncErr};save();$('impMsg').style.color='';$('impMsg').textContent=`Wczytano postępy (${Object.keys(S.voc).length} słów w nauce).`;renderSet()}catch(e){$('impMsg').style.color='var(--bad)';$('impMsg').textContent='To nie wygląda na kopię z tej aplikacji.'}};
 let resArm=false;
 $('bReset').onclick=()=>{if(!resArm){resArm=true;$('bReset').textContent='Na pewno? Kliknij jeszcze raz';setTimeout(()=>{resArm=false;$('bReset').textContent='Wyzeruj wszystkie postępy'},4000);return}
-  const keep=S.set;S=DEF();S.set=keep;save();resArm=false;$('bReset').textContent='Wyzeruj wszystkie postępy';$('resMsg').textContent='Postępy wyzerowane.'};
+  const keep=S.set;S=DEF();S.set=keep;save();resArm=false;$('bReset').textContent='Wyzeruj wszystkie postępy';$('resMsg').textContent=S.set.sync?'Postępy wyzerowane na tym urządzeniu — przy synchronizacji wrócą z serwera. Żeby zacząć od zera wszędzie, najpierw usuń kod i ustaw nowy.':'Postępy wyzerowane.'};
 
 if(window.Capacitor)$('fApk').hidden=true;
-function boot(d){load(d);show('play')}
+function boot(d){load(d);show('play');drawSync();if(S.set.sync)syncNow().then(()=>{if(!sess&&tab==='play')renderHome()})}
 const ld=$('loading');
 fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(raw=>{
   initData(raw);ld.remove();
