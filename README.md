@@ -1,6 +1,6 @@
 # leoula — Le ou la ?
 
-Ćwiczenie rodzaju francuskich rzeczowników. Program pokazuje słowo, np. *robe*, a Ty wybierasz **LE** albo **LA** (lub **UN** / **UNE**). Błędne słowa wracają po kilku kartach, a potem w kolejnych dniach, aż je zapamiętasz. Wszystko działa offline.
+Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program pokazuje *la table* i trzeba wpisać „stół”, albo pokazuje „stół” i trzeba wpisać *la table*. Słowa opanowane w obie strony trafiają do testu rodzaju: **LE** czy **LA** (albo **UN** / **UNE**). Wszystko działa offline.
 
 **▶ Strona:** https://sanglier26.github.io/leoula/
 
@@ -9,14 +9,15 @@
 ## Co jest w środku
 
 - **3368 rzeczowników** z tłumaczeniem na polski, liczbą mnogą i jedną z 14 kategorii; zakresy Top 100 / 250 / 500 / 1000 / 1500 / 2000 / 2500 / 3000 / wszystkie, według częstotliwości
-- kafelki **LE / LA** albo **UN / UNE** — niebieski dla rodzaju męskiego, różowy dla żeńskiego
-- tryb **standardowy** (tłumaczenie, formy, reguła końcówki) i **ekspresowy** (szybki błysk dobrze/źle i od razu następne słowo)
-- tryby: Sesja dnia, Bez końca, 60 sekund, Moje błędy, Liczba mnoga
-- powtórki w stylu fiszek Leitnera: 5 pudełek, odstępy 1 / 3 / 7 / 16 / 40 dni; zła odpowiedź wraca 2–4 karty później
-- podpowiedzi z końcówek (-tion → żeński, -age → męski…) z ostrzeżeniem przy wyjątkach (la plage, l'eau)
-- wymowa słowa po odpowiedzi (głos francuski z systemu), z przełącznikiem dźwięku
-- statystyki: skuteczność, dni z rzędu, ostatnie 14 dni, męskie i żeńskie osobno, kategorie, najtrudniejsze słowa
-- słownik z wyszukiwarką i ściągą końcówek
+- **słówka w dwie strony:** FR → PL (wpisujesz znaczenie po polsku) i PL → FR (wpisujesz słowo po francusku, najlepiej z rodzajnikiem), z przyciskiem **Nie wiem**
+- **nowe słowa** (domyślnie 10 dziennie, od najczęstszych): najpierw karta ze słowem, tłumaczeniem i wymową, potem sprawdzenie w obie strony w tej samej sesji; przycisk **Już to znam** pomija słowa, które znasz
+- **powtórki:** każdy kierunek osobno, w odstępach 1 / 3 / 7 / 16 / 40 / 90 dni; zła odpowiedź cofa słowo na początek i wraca jeszcze w tej samej sesji
+- **sprawdzanie odpowiedzi:** dowolne ze znaczeń, bez wielkich liter i polskich znaków; brak akcentu albo jedna literówka jest uznana z uwagą; zły rodzajnik („le chose”) jest błędem; synonim z bazy („instant” zamiast „moment”) jest uznany; przycisk **Uznaj moją odpowiedź** dla własnych synonimów
+- **słowo opanowane** = co najmniej 7-dniowy odstęp w obu kierunkach (albo „Już to znam”); tylko takie słowa trafiają do ćwiczeń rodzaju
+- **rodzaj:** Le ou la ?, 60 sekund, Liczba mnoga — kafelki niebieskie dla męskich i różowe dla żeńskich, podpowiedzi z końcówek
+- tryb **standardowy** i **ekspresowy**, wymowa (głos francuski z systemu) z przełącznikiem dźwięku, przyciski z francuskimi akcentami przy wpisywaniu
+- statystyki: znane i uczone słowa, nowe dziś, skuteczność FR → PL, PL → FR i le/la, dni z rzędu, ostatnie 14 dni, kategorie, najtrudniejsze słowa
+- słownik z wyszukiwarką i tabelą końcówek
 
 ## Jak używać
 

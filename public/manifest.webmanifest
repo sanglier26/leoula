@@ -1,7 +1,7 @@
 {
-  "name": "Le ou la ? — rodzaj francuskich rzeczowników",
+  "name": "Le ou la ? — francuskie słówka z rodzajnikiem",
   "short_name": "Le ou la",
-  "description": "Ćwiczenie rodzaju francuskich rzeczowników: LE czy LA? Ponad 3000 słów, powtórki i statystyki — działa offline.",
+  "description": "Francuskie słówka z rodzajnikiem i test LE czy LA. Ponad 3000 rzeczowników, powtórki i statystyki — działa offline.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
