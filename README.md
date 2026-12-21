@@ -10,6 +10,7 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 
 - **3368 rzeczowników** z tłumaczeniem na polski, liczbą mnogą i jedną z 14 kategorii; zakresy Top 100 / 250 / 500 / 1000 / 1500 / 2000 / 2500 / 3000 / wszystkie, według częstotliwości
 - **słówka w dwie strony:** FR → PL (wpisujesz znaczenie po polsku) i PL → FR (wpisujesz słowo po francusku, najlepiej z rodzajnikiem), z przyciskiem **Nie wiem**
+- **Poćwicz więcej:** gdy sesja dnia jest zrobiona (albo kiedykolwiek), dorzuca czekające powtórki i kolejną porcję nowych słów ponad dzienny limit
 - **nowe słowa** (domyślnie 10 dziennie, od najczęstszych): najpierw karta ze słowem, tłumaczeniem i wymową, potem sprawdzenie w obie strony w tej samej sesji; przycisk **Już to znam** pomija słowa, które znasz
 - **powtórki:** każdy kierunek osobno, w odstępach 1 / 3 / 7 / 16 / 40 / 90 dni; zła odpowiedź cofa słowo na początek i wraca jeszcze w tej samej sesji
 - **sprawdzanie odpowiedzi:** dowolne ze znaczeń, bez wielkich liter i polskich znaków; brak akcentu albo jedna literówka jest uznana z uwagą; zły rodzajnik („le chose”) jest błędem; synonim z bazy („instant” zamiast „moment”) jest uznany; przycisk **Uznaj moją odpowiedź** dla własnych synonimów
