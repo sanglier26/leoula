@@ -1,6 +1,6 @@
 # leoula — Le ou la ?
 
-Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program pokazuje *la table* i trzeba wpisać „stół”, albo pokazuje „stół” i trzeba wpisać *la table*. Słowa opanowane w obie strony trafiają do testu rodzaju: **LE** czy **LA** (albo **UN** / **UNE**). Wszystko działa offline.
+Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program pokazuje *la table* i trzeba wpisać „stół”, albo pokazuje „stół” i trzeba wpisać *la table*. Słowa, które już były w sesji, trafiają do testu rodzaju: **LE** czy **LA** (albo **UN** / **UNE**). Wszystko działa offline.
 
 **▶ Strona:** https://sanglier26.github.io/leoula/
 
@@ -14,9 +14,9 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **nowe słowa** (domyślnie 10 dziennie, od najczęstszych): najpierw karta ze słowem, tłumaczeniem i wymową, potem sprawdzenie w obie strony w tej samej sesji; przycisk **Już to znam** pomija słowa, które znasz
 - **powtórki:** każdy kierunek osobno, w odstępach 1 / 3 / 7 / 16 / 40 / 90 dni; zła odpowiedź cofa słowo na początek i wraca jeszcze w tej samej sesji
 - **sprawdzanie odpowiedzi:** dowolne ze znaczeń, bez wielkich liter i polskich znaków; brak akcentu albo jedna literówka jest uznana z uwagą; zły rodzajnik („le chose”) jest błędem; synonim z bazy („instant” zamiast „moment”) jest uznany; przycisk **Uznaj moją odpowiedź** dla własnych synonimów
-- **słowo opanowane** = co najmniej 7-dniowy odstęp w obu kierunkach (albo „Już to znam”); tylko takie słowa trafiają do ćwiczeń rodzaju
-- **rodzaj:** Le ou la ?, 60 sekund, Liczba mnoga — kafelki niebieskie dla męskich i różowe dla żeńskich, podpowiedzi z końcówek
-- **automatycznie dalej** po dobrej odpowiedzi (Ustawienia, domyślnie włączone): pasek na przycisku „Dalej” pokazuje, kiedy pojawi się następne słowo; po wyłączeniu aplikacja zawsze czeka na „Dalej” (tryb ekspresowy i 60 sekund zostają automatyczne)
+- **słowo opanowane** = co najmniej 7-dniowy odstęp w obu kierunkach (albo „Już to znam”); tylko takie słowa trafiają do ćwiczenia Liczba mnoga; do Le ou la ? trafia każde słowo, które choć raz było w sesji dnia albo w „Poćwicz więcej”
+- **rodzaj:** Le ou la ?, Liczba mnoga — kafelki niebieskie dla męskich i różowe dla żeńskich, podpowiedzi z końcówek
+- **automatycznie dalej** po dobrej odpowiedzi (Ustawienia, domyślnie włączone): pasek na przycisku „Dalej” pokazuje, kiedy pojawi się następne słowo; po wyłączeniu aplikacja zawsze czeka na „Dalej” (tryb ekspresowy zostaje automatyczny)
 - **układ kompaktowy** dla telefonu (przełącznik na ekranie startowym i w Ustawieniach): podczas ćwiczenia bez nagłówka, z niższą kartą i przyciskami, tak że zadanie, pole odpowiedzi, przycisk i klawiatura mieszczą się na ekranie bez przewijania
 - tryb **standardowy** i **ekspresowy**, wymowa (głos francuski z systemu) z przełącznikiem dźwięku, przyciski z francuskimi akcentami przy wpisywaniu
 - statystyki: znane i uczone słowa, nowe dziś, skuteczność FR → PL, PL → FR i le/la, dni z rzędu, ostatnie 14 dni, kategorie, najtrudniejsze słowa

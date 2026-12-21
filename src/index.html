@@ -71,7 +71,7 @@ footer a:hover{color:var(--ink)}
 .mode.main strong{font-size:22px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
-.mode[data-mode=vday]{--c:#e23b4e}.mode[data-mode=vmore]{--c:#b8860b}.mode[data-mode=va]{--c:#1f7fbf}.mode[data-mode=vp]{--c:#0e8f7e}.mode[data-mode=errors]{--c:#7a4fd6}.mode[data-mode=g]{--c:#c2417a}.mode[data-mode=t60]{--c:#e8790c}.mode[data-mode=plural]{--c:#5b6b8c}
+.mode[data-mode=vday]{--c:#e23b4e}.mode[data-mode=vmore]{--c:#b8860b}.mode[data-mode=va]{--c:#1f7fbf}.mode[data-mode=vp]{--c:#0e8f7e}.mode[data-mode=errors]{--c:#7a4fd6}.mode[data-mode=g]{--c:#c2417a}.mode[data-mode=plural]{--c:#5b6b8c}
 .home h3.sec{font-size:15px;margin:22px 0 10px;color:var(--mut);font-weight:700}
 .home .today+h3.sec{margin-top:4px}
 .mode:disabled{opacity:.45;cursor:default;transform:none}
@@ -102,8 +102,7 @@ footer a:hover{color:var(--ink)}
   <h3 class="sec">Rodzaj</h3>
   <div class="modes">
     <button class="mode" data-mode="g" id="btnG"><strong>Le ou la ?</strong><span id="gInfo"></span></button>
-    <button class="mode" data-mode="t60" id="btnT60"><strong>60 sekund</strong><span id="t60Info"></span></button>
-    <button class="mode" data-mode="plural" id="btnPl"><strong>Liczba mnoga</strong></button>
+    <button class="mode" data-mode="plural" id="btnPl"><strong>Liczba mnoga</strong><span id="plInfo"></span></button>
   </div>
   <div class="pick">
     <h3>Jak ćwiczyć</h3>
@@ -183,7 +182,6 @@ footer a:hover{color:var(--ink)}
 .shake{animation:shake .35s}
 @keyframes pop{50%{transform:scale(1.03)}}
 .pop{animation:pop .25s}
-.timer{font:800 22px/1 var(--disp);color:var(--acc);min-width:52px;text-align:right}
 /* układ kompaktowy: na telefonie zadanie, odpowiedź, Dalej i klawiatura bez przewijania */
 body.compact.inplay header,body.compact.inplay footer{display:none}
 body.compact.inplay main{padding:0}
@@ -519,9 +517,12 @@ const vMast=w=>{const s=vs(w);return!!s&&(!!s.k||(s.a.b>=VMAST&&s.p.b>=VMAST))};
 const vLevel=w=>!vs(w)?0:vMast(w)?2:1;
 const gs=w=>S.w[w];
 function pool(){const c=S.set.cats;return W.filter(e=>e.r<=S.set.top&&(!c.length||c.includes(e.c)))}
-const gpool=p=>(p||pool()).filter(e=>vMast(e.w));
+/* Le ou la: słowa, które choć raz były w sesji (sesja dnia / poćwicz więcej); liczba mnoga: tylko opanowane */
+const gpool=p=>(p||pool()).filter(e=>vs(e.w));
+const mpool=p=>(p||pool()).filter(e=>vMast(e.w));
 function vDue(p,dirs=['a','p']){const t=now(),o=[];for(const e of p){const s=vs(e.w);if(!s)continue;for(const k of dirs)if(s[k].d<=t)o.push({k,e,d:s[k].d})}return o.sort((a,b)=>a.d-b.d)}
 function freshList(p){const f=p.filter(e=>!vs(e.w));return S.set.vorder==='freq'?f.sort((a,b)=>a.r-b.r):shuffle(f)}
+const plf=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
 const kart=n=>{const a=n%10,b=n%100;return n===1?'karta':(a>=2&&a<=4&&(b<12||b>14))?'karty':'kart'};
 const nowych=n=>n===1?'nowe słowo':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'nowe słowa':'nowych słów';
 const newLeft=()=>Math.max(0,S.set.npd-(S.days[dkey()]?.nw||0));
@@ -549,7 +550,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 /* ekran startowy */
 function renderHome(){
   const p=pool(),due=vDue(p),nl=Math.min(newLeft(),p.filter(e=>!vs(e.w)).length),known=p.filter(e=>vMast(e.w)).length;
-  const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),er=errItems(p);
+  const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),mp=mpool(p).filter(e=>e.p!==e.w||e.po),er=errItems(p);
   $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${S.set.npd})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
   const rv=Math.min(due.length,S.set.len);
@@ -560,9 +561,9 @@ function renderHome(){
   $('btnMore').disabled=!(mn+rv);
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
   $('errInfo').textContent=er.length?`${er.length} do poprawy`:'';$('btnErr').disabled=!er.length;
-  $('gInfo').textContent=gp.length?`${gp.length} znanych słów`:'po opanowaniu słówek';
-  for(const id of['btnG','btnT60','btnPl'])$(id).disabled=!gp.length;
-  $('t60Info').textContent=S.best.t60?`Rekord: ${S.best.t60}`:'';
+  $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}`:'po pierwszej sesji dnia';
+  $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
+  $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
   $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
   $('catChips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.set.cats.includes(k)}">${v}</button>`).join('');
   $('poolNote').textContent=`W puli: ${p.length} słów · w nauce ${learning - known} · znane ${known}`;
@@ -616,7 +617,7 @@ function renderHd(){const s=streakDays();$('hdStreak').textContent=s?`🔥 ${s} 
 
 /* sesja */
 let sess=null,cur=null,answered=false,timer=null,clock=null,undo=null;
-const GMODES=new Set(['g','t60','plural']);
+const GMODES=new Set(['g','plural']);
 function gItem(e,mode,retry){
   let pl=false;
   if(e.po)pl=true;
@@ -663,23 +664,17 @@ function start(mode,list){
     const rest=shuffle(gp.filter(e=>!d.includes(e))).slice(0,Math.max(0,S.set.len-d.length));
     Q=shuffle([...d,...rest]).map(e=>gItem(e,mode));
   }
-  else if(mode==='plural')Q=shuffle(gpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
-  if(!Q.length&&mode!=='t60')return;
+  else if(mode==='plural')Q=shuffle(mpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
+  if(!Q.length)return;
   sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false};
-  if(mode==='t60'){if(!gpool(p).length)return;sess.left=60;clearInterval(clock);clock=setInterval(()=>{sess.left--;updBar();if(sess.left<=0){clearInterval(clock);finish()}},1000)}
   for(const id of['home','sum'])$(id).classList.add('hide');$('play').classList.remove('hide');
   $('tM').querySelector('b').textContent=S.set.tiles==='un'?'UN':'LE';
   $('tF').querySelector('b').textContent=S.set.tiles==='un'?'UNE':'LA';
   drawQuick();
   next();
 }
-function refill(){
-  const p=gpool();if(!p.length)return;
-  while(sess.Q.length<4){let e,k=0;do{e=p[rnd(p.length)];k++}while(k<20&&(sess.recent.includes(e.w)||sess.Q.some(q=>q.e.w===e.w)));sess.Q.push(gItem(e,sess.mode))}
-}
 function updBar(){
-  if(sess.mode==='t60'){$('progI').style.width=(100*(60-sess.left)/60)+'%';$('cnt').innerHTML=`<span class="timer">${Math.max(0,sess.left)}s</span>`}
-  else{$('progI').style.width=(100*sess.first/Math.max(1,sess.total))+'%';$('cnt').textContent=`${sess.first}/${sess.total}`}
+  $('progI').style.width=(100*sess.first/Math.max(1,sess.total))+'%';$('cnt').textContent=`${sess.first}/${sess.total}`;
 }
 function speak(txt){
   if(!S.set.speak)return;
@@ -697,7 +692,6 @@ function showUI(which){
 function autoNext(ms){const b=$('next');b.classList.remove('hide','run');if(!S.set.auto)return;b.style.setProperty('--dur',ms+'ms');void b.offsetWidth;b.classList.add('run');timer=setTimeout(next,ms)}
 function next(){
   clearTimeout(timer);undo=null;$('next').classList.remove('run');
-  if(sess.mode==='t60')refill();
   cur=sess.Q.shift();
   if(!cur){finish();return}
   answered=false;
@@ -771,7 +765,7 @@ function answer(g){
   if(r)rule=r.g===e.g?`<span class="rule">-${esc(r.e)} → zwykle ${r.g==='m'?'męski':'żeński'} (${Math.round(r.share*100)}% w bazie)</span>`:`<span class="rule ex">Wyjątek! -${esc(r.e)} to zwykle rodzaj ${r.g==='m'?'męski':'żeński'}</span>`;
   const main=S.set.tiles==='un'&&!cur.pl?A.indS:A.def;
   const sub=cur.pl?`${A.sing} · ${A.indS}`:(S.set.tiles==='un'?`${A.sing} · ${A.plur}`:`${A.indS} · ${A.plur}`);
-  const auto=sess.mode==='t60'||S.set.speed==='fast';
+  const auto=S.set.speed==='fast';
   if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}`;
   speak(cur.pl?A.def:A.sing);
   fitWord();
@@ -865,17 +859,16 @@ function finish(){
   sess.ended=true;
   const n=sess.ok+sess.bad,pct=n?Math.round(100*sess.ok/n):0;
   let rec='';
-  if(sess.mode==='t60'){if(sess.ok>S.best.t60){S.best.t60=sess.ok;rec='<p><b style="color:var(--acc)">Nowy rekord!</b></p>'}save()}
   const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
   const againMode=vocMode?(dayLeft?'vday':'vmore'):sess.mode;
   const mN=Math.min(S.set.npd,p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
   const againLabel=againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
-  const title=sess.mode==='t60'?'Czas minął!':pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
+  const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   $('sum').innerHTML=`<h2>${title}</h2>
-  <div class="big">${sess.mode==='t60'?sess.ok:pct+'%'}</div>
-  <p>${sess.mode==='t60'?`poprawnych w 60 s · rekord ${S.best.t60}`:`${sess.ok} dobrze, ${sess.bad} źle`}</p>${rec}
+  <div class="big">${pct}%</div>
+  <p>${sess.ok} dobrze, ${sess.bad} źle</p>${rec}
   ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
     ${mist.length?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
@@ -923,7 +916,6 @@ function renderStats(){
     <div><b>${pct(ac,ax)}</b><span>FR → PL (${ac+ax})</span></div>
     <div><b>${pct(pc_,px)}</b><span>PL → FR (${pc_+px})</span></div>
     <div><b>${pct(gc,gx)}</b><span>le / la (${gc+gx})</span></div>
-    <div><b>${S.best.t60||0}</b><span>rekord w 60 sekund</span></div>
   </div>
   <h3>Rodzaj: męskie czy żeńskie?</h3>
   <div class="gm"><div style="background:var(--mbg);border-color:var(--mbd);color:var(--mtx)"><b>${pct(sm.c,sm.x)}</b>dobrze przy słowach męskich</div><div style="background:var(--fbg);border-color:var(--fbd);color:var(--ftx)"><b>${pct(sf.c,sf.x)}</b>dobrze przy słowach żeńskich</div></div>
