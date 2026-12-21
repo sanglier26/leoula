@@ -139,8 +139,7 @@ footer a:hover{color:var(--ink)}
 .newb{background:#f0a500;color:#1b1b1b;border-radius:6px;padding:1px 8px;font-weight:700}
 .wtr{font-size:18px;color:var(--mut);margin:-2px 0 4px;min-height:1.4em}
 .fb.showtr .tr{display:none}
-.word{font:700 clamp(40px,11vw,68px)/1.1 var(--disp);letter-spacing:-.01em;margin:22px 0 6px;overflow-wrap:anywhere}
-.word.pq{font-size:clamp(28px,7.5vw,44px)}
+.word{font:700 60px/1.12 var(--disp);letter-spacing:-.01em;margin:22px 0 6px;overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%}
 .word.m{color:var(--mtx)}.word.f{color:var(--ftx)}
 .fb{min-height:88px;margin-top:6px}
 .fb .art{font:700 24px/1.2 var(--disp)}
@@ -191,8 +190,7 @@ body.compact.inplay #play>.card::after{content:'';margin-top:auto}
 .compact .card{min-height:0;padding:8px 12px 10px;border-radius:16px;overflow:hidden}
 .compact .tags{flex:none}
 .compact .tags{position:static;font-size:12px;margin-bottom:2px}
-.compact .word{font-size:clamp(26px,8vw,38px);margin:2px 0}
-.compact .word.pq{font-size:clamp(20px,6vw,28px)}
+.compact .word{font-size:44px;margin:2px 0}
 .compact .wtr{font-size:15px;margin:0;min-height:0}
 .compact .fb{min-height:0;margin-top:2px}
 .compact .fb:empty{display:none}
@@ -715,7 +713,6 @@ function next(){
     const fr=cur.k==='a';
     $('wPl').innerHTML=`<span class="dir">${fr?'FR → PL':'PL → FR'}</span>${cur.retry?' · ↻':''}`;
     $('word').textContent=fr?frForm(e):e.t;
-    if(!fr)$('word').classList.add('pq');
     const a=$('ans');a.value='';a.classList.remove('done');a.lang=fr?'pl':'fr';
     a.placeholder=fr?'po polsku…':'po francusku, z rodzajnikiem…';
     $('accBar').innerHTML=fr?'':ACC.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
@@ -726,7 +723,19 @@ function next(){
   }
   drawTr();
   updBar();
+  fitWord();
 }
+/* rozmiar słowa stały; zmniejszany tylko, gdy wyraz nie mieści się w szerokości,
+   tekst zajmuje więcej niż 2 linie albo (w kompaktowym) nie mieści się w karcie */
+function fitWord(){
+  const el=$('word'),card=$('card');if(!el||$('play').classList.contains('hide'))return;
+  const compact=document.body.classList.contains('compact');
+  let size=compact?44:60;const min=18;
+  el.style.fontSize=size+'px';
+  const bad=()=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>size*1.12*2+2||(compact&&card.scrollHeight>card.clientHeight+1);
+  while(size>min&&bad()){size-=2;el.style.fontSize=size+'px'}
+}
+addEventListener('resize',()=>requestAnimationFrame(fitWord));
 function logDay(ok){const D=day();D.n++;if(ok)D.ok++}
 function sessCount(ok,w,kind){
   if(ok){sess.ok++;sess.run++;if(sess.run>S.best.run)S.best.run=sess.run}
@@ -756,6 +765,7 @@ function answer(g){
   const auto=sess.mode==='t60'||S.set.speed==='fast';
   if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}`;
   speak(cur.pl?A.def:A.sing);
+  fitWord();
   updBar();
   if(auto){timer=setTimeout(next,ok?400:800)}
   else if(ok){timer=setTimeout(next,1400);$('next').classList.remove('hide')}
@@ -789,6 +799,7 @@ function check(idk){
   const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${esc(frForm(e))}</div>`:`<div class="art ${e.g}">${esc(frForm(e))}</div><div class="sub">${esc(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>`;
   $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
   if($('ovr'))$('ovr').onclick=override;
+  fitWord();
   $('next').classList.remove('hide');
   if(res.ok)timer=setTimeout(next,res.note?2600:1500);
 }
@@ -803,7 +814,7 @@ function override(){
   vScore(cur,true);
   $('card').className='card okc';
   $('fb').querySelector('.verdict').className='verdict ok';$('fb').querySelector('.verdict').textContent='Uznane — dobrze!';
-  $('fb').querySelector('.yours')?.remove();$('ovr')?.remove();
+  $('fb').querySelector('.yours')?.remove();$('ovr')?.remove();fitWord();
   updBar();
 }
 function introDone(known){
