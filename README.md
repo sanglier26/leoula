@@ -15,6 +15,7 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **sprawdzanie odpowiedzi:** dowolne ze znaczeń, bez wielkich liter i polskich znaków; brak akcentu albo jedna literówka jest uznana z uwagą; zły rodzajnik („le chose”) jest błędem; synonim z bazy („instant” zamiast „moment”) jest uznany; przycisk **Uznaj moją odpowiedź** dla własnych synonimów
 - **słowo opanowane** = co najmniej 7-dniowy odstęp w obu kierunkach (albo „Już to znam”); tylko takie słowa trafiają do ćwiczeń rodzaju
 - **rodzaj:** Le ou la ?, 60 sekund, Liczba mnoga — kafelki niebieskie dla męskich i różowe dla żeńskich, podpowiedzi z końcówek
+- **układ kompaktowy** dla telefonu (przełącznik na ekranie startowym i w Ustawieniach): podczas ćwiczenia bez nagłówka, z niższą kartą i przyciskami, tak że zadanie, pole odpowiedzi, przycisk i klawiatura mieszczą się na ekranie bez przewijania
 - tryb **standardowy** i **ekspresowy**, wymowa (głos francuski z systemu) z przełącznikiem dźwięku, przyciski z francuskimi akcentami przy wpisywaniu
 - statystyki: znane i uczone słowa, nowe dziś, skuteczność FR → PL, PL → FR i le/la, dni z rzędu, ostatnie 14 dni, kategorie, najtrudniejsze słowa
 - słownik z wyszukiwarką i tabelą końcówek

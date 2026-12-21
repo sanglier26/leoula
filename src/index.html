@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Le ou la ?</title>
 <meta name="claude:search" content="Aplikacja do nauki francuskich rzeczowników razem z rodzajnikiem: wpisujesz znaczenie po polsku albo słowo po francusku, z przyciskiem „Nie wiem”, a nowe słowa wracają w powtórkach coraz rzadziej. Opanowane słowa ćwiczy się dalej w teście LE czy LA na niebieskim lub różowym kafelku. Ponad 3000 najczęstszych rzeczowników z kategoriami, końcówkami i statystykami.">
 <meta name="theme-color" content="#1b2a4a">
@@ -110,6 +110,7 @@ footer a:hover{color:var(--ink)}
       <div class="seg" id="hSpeed"></div>
       <button class="chip snd" id="hSnd"></button>
       <button class="chip" id="hTr"></button>
+      <button class="chip" id="hLay"></button>
     </div>
     <h3 style="margin-top:16px">Zakres słów</h3>
     <div class="chips" id="topChips"></div>
@@ -178,6 +179,30 @@ footer a:hover{color:var(--ink)}
 @keyframes pop{50%{transform:scale(1.03)}}
 .pop{animation:pop .25s}
 .timer{font:800 22px/1 var(--disp);color:var(--acc);min-width:52px;text-align:right}
+/* układ kompaktowy: na telefonie zadanie, odpowiedź, Dalej i klawiatura bez przewijania */
+body.compact.inplay header,body.compact.inplay footer{display:none}
+body.compact.inplay main{padding-top:max(6px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:8px}
+.compact .bar{margin-bottom:6px;gap:8px}.compact .bar button{min-height:36px;padding:4px 0}
+.compact .card{min-height:0;padding:8px 12px 10px;border-radius:16px}
+.compact .tags{position:static;font-size:12px;margin-bottom:2px}
+.compact .word{font-size:clamp(26px,8vw,38px);margin:2px 0}
+.compact .word.pq{font-size:clamp(20px,6vw,28px)}
+.compact .wtr{font-size:15px;margin:0;min-height:0}
+.compact .fb{min-height:0;margin-top:2px}
+.compact .fb:empty{display:none}
+.compact .fb .art{font-size:20px}.compact .fb .tr{font-size:16px!important;margin-top:2px}.compact .fb .sub{font-size:13px;margin-top:0}
+.compact .fb .rule,.compact .fb .note2{margin-top:4px;font-size:13px;padding:3px 8px}
+.compact .fb .yours{margin-top:2px;font-size:13px}.compact .fb .ovr{margin-top:4px;min-height:34px;padding:4px 10px;font-size:13px}
+.compact .verdict{font-size:14px;margin-bottom:0}
+.compact .vui{margin-top:8px}
+.compact .vui input{font-size:18px;padding:8px 12px;min-height:46px;border-radius:12px}
+.compact .acc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+.compact .acc.hide{display:none}
+.compact .acc button{min-width:0;min-height:36px;font-size:16px;border-radius:8px}
+.compact .vbtn,.compact .ibtn{margin-top:6px;gap:8px}
+.compact .vbtn button,.compact .ibtn button{min-height:44px;font-size:15px;border-radius:12px}
+.compact .next{margin-top:8px;min-height:46px;border-radius:12px}
+.compact .tiles{margin-top:8px;gap:10px}.compact .tile{min-height:84px;border-radius:16px}.compact .tile b{font-size:32px}
 </style>
 <section id="play" class="play hide">
   <div class="bar"><button id="quit">✕ Zakończ</button><div class="prog"><i id="progI"></i></div><div class="cnt" id="cnt"></div><button class="sndb trb" id="pTr" aria-label="Tłumaczenie"></button><button class="sndb" id="pSnd" aria-label="Dźwięk"></button></div>
@@ -293,6 +318,7 @@ footer a:hover{color:var(--ink)}
 <section id="set" class="se hide">
   <h2>Ustawienia</h2>
   <div class="opt"><label class="t">Tryb odpowiedzi</label><div class="seg" id="sSpeed"></div></div>
+  <div class="opt"><label class="t">Układ ekranu</label><div class="seg" id="sLay"></div></div>
   <h3>Słówka</h3>
   <div class="opt"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
@@ -338,7 +364,7 @@ const ACC=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë','œ'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,speed:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -501,6 +527,7 @@ function show(t){
   for(const id of['home','play','sum','stats','dict','set'])$(id).classList.add('hide');
   if(t==='play'){ $(sess?(sess.ended?'sum':'play'):'home').classList.remove('hide'); if(!sess)renderHome(); }
   else{$(t).classList.remove('hide');({stats:renderStats,dict:renderDict,set:renderSet})[t]()}
+  updLayout();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
@@ -532,10 +559,14 @@ function drawQuick(){
   $('hTr').textContent=S.set.tr?'PL przy le/la: wł.':'PL przy le/la: wył.';$('hTr').setAttribute('aria-pressed',S.set.tr);
   $('pTr').textContent='PL';$('pTr').setAttribute('aria-pressed',S.set.tr);$('pTr').title=S.set.tr?'Ukryj tłumaczenie':'Pokaż tłumaczenie';
   if($('sTr'))$('sTr').checked=S.set.tr;
+  $('hLay').textContent=S.set.layout==='compact'?'📱 Układ: kompaktowy':'🖥 Układ: standardowy';$('hLay').setAttribute('aria-pressed',S.set.layout==='compact');
+  updLayout();
   $('pSnd').textContent=S.set.speak?'🔊':'🔇';$('pSnd').title=S.set.speak?'Wyłącz dźwięk':'Włącz dźwięk';
 }
 function toggleSnd(){S.set.speak=!S.set.speak;if(!S.set.speak){try{speechSynthesis.cancel()}catch(e){}window.Capacitor?.Plugins?.TextToSpeech?.stop?.().catch(()=>{})}save();drawQuick()}
 $('hSnd').onclick=toggleSnd;$('pSnd').onclick=toggleSnd;
+function updLayout(){document.body.classList.toggle('compact',S.set.layout==='compact');document.body.classList.toggle('inplay',!$('play').classList.contains('hide'))}
+$('hLay').onclick=()=>{S.set.layout=S.set.layout==='compact'?'std':'compact';save();drawQuick()};
 function toggleTr(){S.set.tr=!S.set.tr;save();drawQuick();if(cur)drawTr()}
 function drawTr(){const g=cur&&cur.k==='g';$('wTr').textContent=S.set.tr&&g?cur.e.t:'';$('fb').classList.toggle('showtr',S.set.tr&&g)}
 $('hTr').onclick=toggleTr;$('pTr').onclick=toggleTr;
@@ -663,6 +694,7 @@ function next(){
     $('chk').disabled=$('idk').disabled=false;$('vbtn').classList.remove('hide');$('accBar').classList.remove('hide');
     if(fr)speak(frForm(e));
     a.focus({preventScroll:true});
+    if(S.set.layout==='compact')window.scrollTo(0,0);
   }
   drawTr();
   updBar();
@@ -791,7 +823,7 @@ function finish(){
     <button class="btn ${mist.length?'':'pri'}" id="sAgain">${sess.mode==='vday'?'Kolejna sesja':'Jeszcze raz'}</button>
     <button class="btn" id="sHome">Wróć do menu</button>
   </div>`;
-  $('play').classList.add('hide');$('sum').classList.remove('hide');
+  $('play').classList.add('hide');$('sum').classList.remove('hide');updLayout();
   const mode=sess.mode;
   if(mist.length)$('sMist').onclick=()=>startS('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
   $('sAgain').onclick=()=>startS(mode==='custom'?'vday':mode);
@@ -869,7 +901,9 @@ function seg(id,key,opts){
   $(id).onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;S.set[key]=typeof S.set[key]==='number'?+v:v;save();renderSet()};
 }
 function renderSet(){
+  updLayout();
   seg('sSpeed','speed',SPEEDS);
+  seg('sLay','layout',[['std','Standardowy'],['compact','Kompaktowy (telefon)']]);
   seg('sNpd','npd',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']]);
   seg('sOrder','vorder',[['freq','Od najczęstszych'],['random','Losowo']]);
   seg('sLen','len',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]);
