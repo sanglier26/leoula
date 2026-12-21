@@ -516,6 +516,8 @@ function pool(){const c=S.set.cats;return W.filter(e=>e.r<=S.set.top&&(!c.length
 const gpool=p=>(p||pool()).filter(e=>vMast(e.w));
 function vDue(p,dirs=['a','p']){const t=now(),o=[];for(const e of p){const s=vs(e.w);if(!s)continue;for(const k of dirs)if(s[k].d<=t)o.push({k,e,d:s[k].d})}return o.sort((a,b)=>a.d-b.d)}
 function freshList(p){const f=p.filter(e=>!vs(e.w));return S.set.vorder==='freq'?f.sort((a,b)=>a.r-b.r):shuffle(f)}
+const kart=n=>{const a=n%10,b=n%100;return n===1?'karta':(a>=2&&a<=4&&(b<12||b>14))?'karty':'kart'};
+const nowych=n=>n===1?'nowe słowo':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'nowe słowa':'nowych słów';
 const newLeft=()=>Math.max(0,S.set.npd-(S.days[dkey()]?.nw||0));
 function gDue(p){const t=now();return p.filter(e=>{const s=gs(e.w);return s&&s.d<=t}).sort((a,b)=>gs(a.w).d-gs(b.w).d)}
 function errItems(p){
@@ -545,10 +547,10 @@ function renderHome(){
   $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${S.set.npd})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
   const rv=Math.min(due.length,S.set.len);
-  $('vdayInfo').textContent=rv+nl?`${rv} powtórek + ${nl} nowych słów`:'Na dziś wszystko zrobione 🎉';
+  $('vdayInfo').textContent=rv+nl?`${rv} powtórek + ${nl} ${nowych(nl)} · ${rv+3*nl} ${kart(rv+3*nl)}`:'Na dziś wszystko zrobione 🎉';
   document.querySelector('[data-mode=vday]').disabled=!(rv+nl);
   const fresh=p.filter(e=>!vs(e.w)).length,mn=Math.min(S.set.npd,fresh);
-  $('moreInfo').textContent=mn+rv?`+${mn} nowych${rv?' · '+rv+' powtórek':''}`:'wszystkie słowa już w nauce';
+  $('moreInfo').textContent=mn+rv?`+${mn} ${nowych(mn)}${rv?' + '+rv+' powtórek':''} · ${rv+3*mn} ${kart(rv+3*mn)}`:'wszystkie słowa już w nauce';
   $('btnMore').disabled=!(mn+rv);
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
   $('errInfo').textContent=er.length?`${er.length} do poprawy`:'';$('btnErr').disabled=!er.length;
@@ -574,9 +576,20 @@ function drawQuick(){
 }
 function toggleSnd(){S.set.speak=!S.set.speak;if(!S.set.speak){try{speechSynthesis.cancel()}catch(e){}window.Capacitor?.Plugins?.TextToSpeech?.stop?.().catch(()=>{})}save();drawQuick()}
 $('hSnd').onclick=toggleSnd;$('pSnd').onclick=toggleSnd;
-function setAppH(){const h=Math.round(window.visualViewport?.height||innerHeight);document.documentElement.style.setProperty('--appH',h+'px')}
+/* w układzie kompaktowym wysokość jest stała: zapamiętana wysokość nad klawiaturą,
+   żeby przyciski nie skakały, gdy klawiatura się chowa (np. karta nowego słowa) */
+let fullH={w:0,h:0};
+function setAppH(){
+  const h=Math.round(window.visualViewport?.height||innerHeight),w=Math.round(innerWidth);
+  if(fullH.w!==w||h>fullH.h)fullH={w,h};
+  const typing=document.activeElement===$('ans')&&document.body.classList.contains('inplay');
+  if(typing&&h<fullH.h*0.8&&h>=260){const k=S.set.kbH;if(!k||k.w!==w||h<k.h){S.set.kbH={w,h};save(true)}}
+  const k=S.set.kbH,fixed=document.body.classList.contains('compact')&&k&&k.w===w?Math.min(k.h,h):h;
+  document.documentElement.style.setProperty('--appH',fixed+'px');
+}
 setAppH();addEventListener('resize',setAppH);window.visualViewport?.addEventListener('resize',()=>{setAppH();if(document.body.classList.contains('inplay')&&document.body.classList.contains('compact'))window.scrollTo(0,0)});
-function updLayout(){document.body.classList.toggle('compact',S.set.layout==='compact');document.body.classList.toggle('inplay',!$('play').classList.contains('hide'))}
+$('ans').addEventListener('focus',()=>setTimeout(setAppH,350));
+function updLayout(){document.body.classList.toggle('compact',S.set.layout==='compact');document.body.classList.toggle('inplay',!$('play').classList.contains('hide'));setAppH()}
 $('hLay').onclick=()=>{S.set.layout=S.set.layout==='compact'?'std':'compact';save();drawQuick()};
 function toggleTr(){S.set.tr=!S.set.tr;save();drawQuick();if(cur)drawTr()}
 function drawTr(){const g=cur&&cur.k==='g';$('wTr').textContent=S.set.tr&&g?cur.e.t:'';$('fb').classList.toggle('showtr',S.set.tr&&g)}
@@ -837,7 +850,8 @@ function finish(){
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
   const againMode=vocMode?(dayLeft?'vday':'vmore'):sess.mode;
-  const againLabel=againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${Math.min(S.set.npd,p0.filter(e=>!vs(e.w)).length)} nowych)`:'Jeszcze raz';
+  const mN=Math.min(S.set.npd,p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
+  const againLabel=againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
   const title=sess.mode==='t60'?'Czas minął!':pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   $('sum').innerHTML=`<h2>${title}</h2>
   <div class="big">${sess.mode==='t60'?sess.ok:pct+'%'}</div>
