@@ -31,6 +31,16 @@ header{background:var(--top);color:#fff;position:sticky;top:0;z-index:5;padding-
 .logo{font:800 22px/1 var(--disp);letter-spacing:-.01em}
 .logo b{color:#8fb8ff}.logo i{color:#ff9cc2;font-style:normal}
 .streak{margin-left:auto;font-size:14px;opacity:.85}
+.goal{max-width:760px;margin:auto;padding:8px 16px 10px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#c9d3ea}
+.gl{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;margin:3px 0}
+.gk{font-weight:700;color:#fff}
+.gb{position:relative;height:9px;border-radius:9px;background:rgba(255,255,255,.14);overflow:visible}
+.gb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:#4cd08a;width:0;transition:width .5s}
+.gb i.lrn{background:rgba(76,208,138,.38)}
+.gb b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;display:none}
+.gt{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:92px}
+.gp{margin-top:3px;color:#9fb0d4}.gp:empty{display:none}
+.gp .ahead{color:#4cd08a;font-weight:700}.gp .behind{color:#ffb35c;font-weight:700}
 nav{max-width:760px;margin:auto;display:flex;gap:2px;padding:6px 8px 0;overflow-x:auto}
 nav button{background:none;border:0;padding:10px 14px 12px;font-weight:600;font-size:15px;color:#c9d3ea;border-bottom:3px solid transparent;flex:none}
 nav button[aria-selected=true]{color:#fff;border-color:var(--acc)}
@@ -49,6 +59,11 @@ footer a:hover{color:var(--ink)}
     <button role="tab" data-tab="dict">Słownik</button>
     <button role="tab" data-tab="set">Ustawienia</button>
   </nav>
+  <div class="goal" id="goal">
+    <div class="gl"><span class="gk">Dziś</span><div class="gb"><i id="gToday"></i></div><span class="gt" id="gTodayT"></span></div>
+    <div class="gl"><span class="gk">Całość</span><div class="gb"><i class="lrn" id="gLrn"></i><i id="gAll"></i><b id="gMark"></b></div><span class="gt" id="gAllT"></span></div>
+    <div class="gp" id="gPlan"></div>
+  </div>
 </header>
 
 <main>
@@ -193,6 +208,9 @@ body.compact.inplay #play>.card{flex:1 1 auto;min-height:120px;justify-content:f
 /* słowo zawsze w tym samym miejscu, tuż pod nagłówkiem karty; reszta tekstów pod nim */
 body.compact.inplay #play>.card .sp{display:block;flex:none;height:6px}
 body.compact.inplay #play>.card>*:not(.sp){flex-shrink:0}
+.mini{display:none}
+body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mut);margin:-2px 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini .mb{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden;min-width:40px}.mini .mb i{display:block;height:100%;width:0;background:var(--ok);transition:width .5s}.mini .sep{opacity:.5}
 .compact .bar{margin-bottom:6px;gap:8px}.compact .bar button{min-height:36px;padding:4px 0}
 .compact .card{min-height:0;padding:8px 12px 10px;border-radius:16px;overflow:hidden}
 .compact .tags{flex:none}
@@ -217,6 +235,7 @@ body.compact.inplay #play>.card>*:not(.sp){flex-shrink:0}
 </style>
 <section id="play" class="play hide">
   <div class="bar"><button id="quit">✕ Zakończ</button><div class="prog"><i id="progI"></i></div><div class="cnt" id="cnt"></div><button class="sndb trb" id="pTr" aria-label="Tłumaczenie"></button><button class="sndb" id="pSnd" aria-label="Dźwięk"></button></div>
+  <div class="mini" id="mini"><span>Dziś</span><div class="mb"><i id="mToday"></i></div><span id="mTodayT"></span><span class="sep">·</span><span>Całość</span><span id="mAllT"></span></div>
   <div class="card" id="card">
     <div class="tags"><span id="wCat"></span><span id="wPl"></span></div>
     <div class="sp" id="sp"></div>
@@ -332,8 +351,11 @@ body.compact.inplay #play>.card>*:not(.sp){flex-shrink:0}
   <div class="opt"><label class="t">Tryb odpowiedzi</label><div class="seg" id="sSpeed"></div></div>
   <div class="opt"><label class="t">Układ ekranu</label><div class="seg" id="sLay"></div></div>
   <div class="opt"><label class="tog">Po dobrej odpowiedzi automatycznie dalej<input type="checkbox" id="sAuto"></label></div>
+  <h3>Plan nauki</h3>
+  <div class="opt"><label class="tog">Trzymaj się planu<input type="checkbox" id="sPlan"></label></div>
+  <div class="opt" id="planRow"><label class="t">Opanować wszystkie słowa z puli w ciągu</label><div class="seg" id="sPlanM"></div><div class="note" id="planNote"></div></div>
   <h3>Słówka</h3>
-  <div class="opt"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
+  <div class="opt" id="npdRow"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
   <div class="opt"><label class="t">Maksymalnie powtórek w sesji</label><div class="seg" id="sLen"></div></div>
   <div class="opt"><label class="t">Rodzajnik przy słowie</label><div class="seg" id="sTiles"></div></div>
@@ -528,7 +550,45 @@ function freshList(p){const f=p.filter(e=>!vs(e.w));return S.set.vorder==='freq'
 const plf=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
 const kart=n=>{const a=n%10,b=n%100;return n===1?'karta':(a>=2&&a<=4&&(b<12||b>14))?'karty':'kart'};
 const nowych=n=>n===1?'nowe słowo':(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?'nowe słowa':'nowych słów';
-const newLeft=()=>Math.max(0,S.set.npd-(S.days[dkey()]?.nw||0));
+/* plan nauki: nowe słowa na dziś liczone tak, żeby wszystkie słowa z puli weszły do nauki
+   przed końcem planu minus zapas na ostatnie powtórki (8% czasu, min. 14 dni) */
+const dnum=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/DAY)};
+function planInfo(p){
+  const P=S.set.plan;if(!P||!P.on||!P.e)return null;p=p||pool();
+  const today=dnum(dkey(new Date(now()))),s0=dnum(P.s),end=dnum(P.e),total=Math.max(1,end-s0);
+  const buf=Math.max(14,Math.round(total*.08)),introEnd=end-buf,introDays=Math.max(1,introEnd-s0+1);
+  const nwT=S.days[dkey()]?.nw||0,intro=p.filter(e=>vs(e.w)).length,unseenStart=p.length-intro+nwT;
+  const left=Math.max(1,introEnd-today+1),npd=unseenStart?Math.min(60,Math.ceil(unseenStart/left)):0;
+  const i0=Math.min(P.i0||0,p.length),ex=n=>Math.round(i0+(p.length-i0)*Math.min(1,Math.max(0,n)/introDays));
+  const e0=ex(today-s0),exp=ex(today-s0+1),diff=intro<e0?intro-e0:intro>exp?intro-exp:0;
+  return {npd,diff,exp,intro,P:p.length,end:P.e,daysLeft:Math.max(0,end-today),introEnd};
+}
+const npdEff=()=>{const pi=planInfo();return pi?pi.npd:S.set.npd};
+const newLeft=()=>Math.max(0,npdEff()-(S.days[dkey()]?.nw||0));
+const fmtD=k=>{const[y,m,d]=k.split('-');return `${+d}.${m}.${y}`};
+function planText(long){
+  const pi=planInfo();if(!pi)return '';
+  const st=pi.diff>0?`<span class="ahead">+${pi.diff} do przodu</span>`:pi.diff<0?`<span class="behind">${-pi.diff} w tyle</span>`:'zgodnie z planem';
+  return long?`Do ${fmtD(pi.end)} (${pi.daysLeft} dni): ${pi.npd} ${plf(pi.npd,'nowe słowo','nowe słowa','nowych słów')} dziennie + wszystkie powtórki. Teraz: ${st}.`
+             :`Plan do ${fmtD(pi.end)} · ${pi.npd} nowych/dzień · ${st}`;
+}
+/* paski postępu: dziś (zrobione karty / zrobione + zostało) i całość (znane, w nauce) */
+function renderGoal(){
+  if(!W||!W.length)return;
+  const p=pool(),t0=new Date(now());t0.setHours(0,0,0,0);const T0=+t0;
+  let done=S.days[dkey()]?.nw||0,known=0,lrn=0;
+  for(const e of p){const v=vs(e.w);if(!v)continue;lrn++;if(vMast(e.w))known++;for(const k of['a','p']){const d=v[k];if(d&&d.t>=T0&&(d.c+d.x)>0)done++}}
+  const fresh=p.length-lrn,rem=vDue(p).length+3*Math.min(newLeft(),fresh),tot=done+rem,pct=tot?Math.round(100*done/tot):100;
+  $('gToday').style.width=pct+'%';$('mToday').style.width=pct+'%';$('mTodayT').textContent=`${done}/${tot}`;
+  $('gTodayT').textContent=rem?`${done} / ${tot} ${kart(tot)}`:(done?'zrobione ✓':'nic na dziś');
+  $('gAll').style.width=(100*known/p.length)+'%';$('gLrn').style.width=(100*lrn/p.length)+'%';
+  const pa=Math.round(1000*known/p.length)/10;
+  $('gAllT').textContent=`${known} / ${p.length} · ${pa}%`;$('mAllT').textContent=`${pa}%`;
+  const pi=planInfo(p);
+  if(pi){$('gMark').style.display='block';$('gMark').style.left=Math.min(100,100*pi.exp/p.length)+'%';$('gMark').title='Plan: tyle słów powinno być już w nauce'}
+  else $('gMark').style.display='none';
+  $('gPlan').innerHTML=pi?planText(false):'';
+}
 function gDue(p){const t=now();return p.filter(e=>{const s=gs(e.w);return s&&s.d<=t}).sort((a,b)=>gs(a.w).d-gs(b.w).d)}
 function errItems(p){
   const o=[];
@@ -554,13 +614,13 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 function renderHome(){
   const p=pool(),due=vDue(p),nl=Math.min(newLeft(),p.filter(e=>!vs(e.w)).length),known=p.filter(e=>vMast(e.w)).length;
   const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),mp=mpool(p).filter(e=>e.p!==e.w||e.po),er=errItems(p);
-  $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${S.set.npd})`;
+  $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${npdEff()})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
   const rv=Math.min(due.length,S.set.len);
   $('vdayInfo').textContent=rv+nl?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')} + ${nl} ${plf(nl,'nowe','nowe','nowych')} · ${rv+3*nl} ${kart(rv+3*nl)}`:'Na dziś wszystko zrobione 🎉';
   $('vrevInfo').textContent=rv?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')}`:'Na dziś brak powtórek';$('btnRev').disabled=!rv;
   document.querySelector('[data-mode=vday]').disabled=!(rv+nl);
-  const fresh=p.filter(e=>!vs(e.w)).length,mn=Math.min(S.set.npd,fresh);
+  const fresh=p.filter(e=>!vs(e.w)).length,mn=Math.min(npdEff(),fresh);
   $('moreInfo').textContent=mn+rv?`+${mn} ${nowych(mn)}${rv?' + '+rv+' powtórek':''} · ${rv+3*mn} ${kart(rv+3*mn)}`:'wszystkie słowa już w nauce';
   $('btnMore').disabled=!(mn+rv);
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
@@ -617,7 +677,7 @@ async function startS(mode,list){
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
 
 function streakDays(){let n=0,t=new Date();if(!S.days[dkey(t)]?.n)t=new Date(t-DAY);while(S.days[dkey(t)]?.n){n++;t=new Date(t-DAY)}return n}
-function renderHd(){const s=streakDays();$('hdStreak').textContent=s?`🔥 ${s} ${s===1?'dzień':'dni'} z rzędu`:''}
+function renderHd(){renderGoal();const s=streakDays();$('hdStreak').textContent=s?`🔥 ${s} ${s===1?'dzień':'dni'} z rzędu`:''}
 
 /* sesja */
 let sess=null,cur=null,answered=false,timer=null,clock=null,undo=null;
@@ -655,7 +715,7 @@ function start(mode,list){
   }
   else if(mode==='vmore'){
     const rv=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
-    Q=weave(rv,freshList(p).slice(0,S.set.npd));
+    Q=weave(rv,freshList(p).slice(0,npdEff()));
   }
   else if(mode==='va'||mode==='vp'){
     const k=mode==='va'?'a':'p';
@@ -744,7 +804,7 @@ function fitWord(){
   while(size>min&&bad()){size-=2;el.style.fontSize=size+'px'}
 }
 addEventListener('resize',()=>requestAnimationFrame(fitWord));
-function logDay(ok){const D=day();D.n++;if(ok)D.ok++}
+function logDay(ok){const D=day();D.n++;if(ok)D.ok++;setTimeout(renderGoal,0)}
 function sessCount(ok,w,kind){
   if(ok){sess.ok++;sess.run++;if(sess.run>S.best.run)S.best.run=sess.run}
   else{sess.bad++;sess.run=0;const m=sess.mist.get(w)||new Set();m.add(kind);sess.mist.set(w,m)}
@@ -833,7 +893,7 @@ function introDone(known){
     day().nw++;
   }
   if(known){const before=sess.Q.length;sess.Q=sess.Q.filter(x=>!(x.e===e&&(x.k==='a'||x.k==='p')));sess.total-=before-sess.Q.length}
-  sess.first++;save();next();
+  sess.first++;save();renderGoal();next();
 }
 $('iGo').onclick=()=>introDone(false);$('iKnow').onclick=()=>introDone(true);
 $('chk').onclick=()=>check(false);$('idk').onclick=()=>check(true);
@@ -869,7 +929,7 @@ function finish(){
   const revLeft=Math.min(S.set.len,vDue(pool()).length);
   const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
   const againMode=sess.mode==='vrev'?(revLeft?'vrev':null):vocMode?(dayLeft?'vday':'vmore'):sess.mode;
-  const mN=Math.min(S.set.npd,p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
+  const mN=Math.min(npdEff(),p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
   const againLabel=againMode==='vrev'?`Kolejne powtórki (${revLeft})`:againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
   const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   $('sum').innerHTML=`<h2>${title}</h2>
@@ -962,6 +1022,10 @@ function renderSet(){
   seg('sSpeed','speed',SPEEDS);
   seg('sLay','layout',[['std','Standardowy'],['compact','Kompaktowy (telefon)']]);
   seg('sNpd','npd',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']]);
+  const PL=S.set.plan||{};$('sPlan').checked=!!PL.on;
+  $('sPlanM').innerHTML=[6,12,18,24].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${PL.m===m}">${m} mies.</button>`).join('');
+  $('planRow').classList.toggle('hide',!PL.on);$('npdRow').classList.toggle('hide',!!PL.on);
+  $('planNote').innerHTML=PL.on?planText(true):'';
   seg('sOrder','vorder',[['freq','Od najczęstszych'],['random','Losowo']]);
   seg('sLen','len',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]);
   seg('sTiles','tiles',[['le','LE / LA'],['un','UN / UNE']]);
@@ -983,6 +1047,9 @@ $('syncGo').onclick=()=>syncNow();
 $('syncOff').onclick=()=>{S.set.sync='';S.set.syncAt=0;S.set.syncErr='';save(true);drawSync()};
 $('sTr').onchange=e=>{S.set.tr=e.target.checked;save();drawQuick()};
 $('sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
+function setPlan(m){const p=pool(),t=new Date(now());const e=new Date(t);e.setMonth(e.getMonth()+m);S.set.plan={on:true,m,s:dkey(t),e:dkey(e),i0:p.filter(x=>vs(x.w)).length-(S.days[dkey()]?.nw||0)};save();renderSet();renderGoal()}
+$('sPlan').onchange=e=>{if(e.target.checked)setPlan(S.set.plan?.m||12);else{S.set.plan={...(S.set.plan||{}),on:false};save();renderSet();renderGoal()}};
+$('sPlanM').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setPlan(+b.dataset.m)};
 $('bExp').onclick=()=>{const t=JSON.stringify(S);$('exp').value=t;$('exp').select();try{navigator.clipboard.writeText(t).then(()=>$('impMsg').textContent='Skopiowano do schowka.',()=>$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.')}catch(e){$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.'}};
 $('bImp').onclick=()=>{try{const o=JSON.parse($('exp').value);if(o.v!==1||!(o.w||o.voc))throw 0;const keepSet=S.set;merge(o);S.set={...S.set,sync:keepSet.sync,syncAt:keepSet.syncAt,syncErr:keepSet.syncErr};save();$('impMsg').style.color='';$('impMsg').textContent=`Wczytano postępy (${Object.keys(S.voc).length} słów w nauce).`;renderSet()}catch(e){$('impMsg').style.color='var(--bad)';$('impMsg').textContent='To nie wygląda na kopię z tej aplikacji.'}};
 let resArm=false;

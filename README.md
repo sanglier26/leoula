@@ -10,6 +10,8 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 
 - **3368 rzeczowników** z tłumaczeniem na polski, liczbą mnogą i jedną z 14 kategorii; zakresy Top 100 / 250 / 500 / 1000 / 1500 / 2000 / 2500 / 3000 / wszystkie, według częstotliwości
 - **słówka w dwie strony:** FR → PL (wpisujesz znaczenie po polsku) i PL → FR (wpisujesz słowo po francusku, najlepiej z rodzajnikiem), z przyciskiem **Nie wiem**
+- **Plan nauki** (Ustawienia → Trzymaj się planu): wybierasz 6, 12, 18 albo 24 miesiące na opanowanie wszystkich słów z puli; aplikacja co dzień wylicza liczbę nowych słów (tak, żeby wszystkie weszły do nauki przed końcem planu, z zapasem na ostatnie powtórki) i pokazuje, czy jesteś zgodnie z planem, do przodu czy w tyle
+- **paski postępu** pod nagłówkiem: Dziś (zrobione karty / wszystkie na dziś) i Całość (znane słowa z puli, jaśniej — w nauce, biała kreska — gdzie powinieneś być wg planu); w układzie kompaktowym podczas ćwiczenia skrócona linijka nad kartą
 - **Sesja dnia** w dwóch wariantach: **Powtórki** (tylko słowa, którym przyszedł termin) albo **+ nowe** (powtórki i dzienna porcja nowych słów)
 - **Poćwicz więcej:** gdy sesja dnia jest zrobiona (albo kiedykolwiek), dorzuca czekające powtórki i kolejną porcję nowych słów ponad dzienny limit
 - **nowe słowa** (domyślnie 10 dziennie, od najczęstszych): najpierw karta ze słowem, tłumaczeniem i wymową, potem sprawdzenie w obie strony w tej samej sesji; przycisk **Już to znam** pomija słowa, które znasz
