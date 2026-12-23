@@ -69,9 +69,11 @@ footer a:hover{color:var(--ink)}
 .mode:active{transform:scale(.98)}
 .mode.main{grid-column:1/-1;min-height:112px;background:color-mix(in srgb,var(--c) var(--k3),var(--base))}
 .mode.main strong{font-size:22px}
+.mode.half{grid-column:auto;padding:14px 12px 12px 14px}.mode.half strong{font-size:19px;padding-right:0;margin-top:8px}.mode.half::after{top:10px;right:10px;width:28px;height:28px;font-size:11px}
+.mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
-.mode[data-mode=vday]{--c:#e23b4e}.mode[data-mode=vmore]{--c:#b8860b}.mode[data-mode=va]{--c:#1f7fbf}.mode[data-mode=vp]{--c:#0e8f7e}.mode[data-mode=errors]{--c:#7a4fd6}.mode[data-mode=g]{--c:#c2417a}.mode[data-mode=plural]{--c:#5b6b8c}
+.mode[data-mode=vday]{--c:#e23b4e}.mode[data-mode=vrev]{--c:#d9601f}.mode[data-mode=vmore]{--c:#b8860b}.mode[data-mode=va]{--c:#1f7fbf}.mode[data-mode=vp]{--c:#0e8f7e}.mode[data-mode=errors]{--c:#7a4fd6}.mode[data-mode=g]{--c:#c2417a}.mode[data-mode=plural]{--c:#5b6b8c}
 .home h3.sec{font-size:15px;margin:22px 0 10px;color:var(--mut);font-weight:700}
 .home .today+h3.sec{margin-top:4px}
 .mode:disabled{opacity:.45;cursor:default;transform:none}
@@ -93,7 +95,8 @@ footer a:hover{color:var(--ink)}
   </div>
   <h3 class="sec">Słówka</h3>
   <div class="modes">
-    <button class="mode main" data-mode="vday"><strong>Sesja dnia</strong><span id="vdayInfo"></span></button>
+    <button class="mode main half" data-mode="vrev" id="btnRev"><em>Sesja dnia</em><strong>Powtórki</strong><span id="vrevInfo"></span></button>
+    <button class="mode main half" data-mode="vday"><em>Sesja dnia</em><strong>+ nowe słowa</strong><span id="vdayInfo"></span></button>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
     <button class="mode" data-mode="va" id="btnVa"><strong>FR → PL</strong><span id="vaInfo"></span></button>
     <button class="mode" data-mode="vp" id="btnVp"><strong>PL → FR</strong><span id="vpInfo"></span></button>
@@ -554,7 +557,8 @@ function renderHome(){
   $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${S.set.npd})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
   const rv=Math.min(due.length,S.set.len);
-  $('vdayInfo').textContent=rv+nl?`${rv} powtórek + ${nl} ${nowych(nl)} · ${rv+3*nl} ${kart(rv+3*nl)}`:'Na dziś wszystko zrobione 🎉';
+  $('vdayInfo').textContent=rv+nl?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')} + ${nl} ${plf(nl,'nowe','nowe','nowych')} · ${rv+3*nl} ${kart(rv+3*nl)}`:'Na dziś wszystko zrobione 🎉';
+  $('vrevInfo').textContent=rv?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')}`:'Na dziś brak powtórek';$('btnRev').disabled=!rv;
   document.querySelector('[data-mode=vday]').disabled=!(rv+nl);
   const fresh=p.filter(e=>!vs(e.w)).length,mn=Math.min(S.set.npd,fresh);
   $('moreInfo').textContent=mn+rv?`+${mn} ${nowych(mn)}${rv?' + '+rv+' powtórek':''} · ${rv+3*mn} ${kart(rv+3*mn)}`:'wszystkie słowa już w nauce';
@@ -643,6 +647,7 @@ function weave(reviews,fresh){
 function start(mode,list){
   const p=pool();let Q=[];
   if(list)Q=list.map(x=>x.k==='g'?gItem(x.e,mode):{k:x.k,e:x.e});
+  else if(mode==='vrev')Q=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
   else if(mode==='vday'){
     const rv=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
     const fr=freshList(p).slice(0,newLeft());
@@ -861,10 +866,11 @@ function finish(){
   let rec='';
   const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
+  const revLeft=Math.min(S.set.len,vDue(pool()).length);
   const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
-  const againMode=vocMode?(dayLeft?'vday':'vmore'):sess.mode;
+  const againMode=sess.mode==='vrev'?(revLeft?'vrev':null):vocMode?(dayLeft?'vday':'vmore'):sess.mode;
   const mN=Math.min(S.set.npd,p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
-  const againLabel=againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
+  const againLabel=againMode==='vrev'?`Kolejne powtórki (${revLeft})`:againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
   const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   $('sum').innerHTML=`<h2>${title}</h2>
   <div class="big">${pct}%</div>
@@ -872,13 +878,13 @@ function finish(){
   ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
     ${mist.length?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
-    <button class="btn ${mist.length?'':'pri'}" id="sAgain">${againLabel}</button>
+    ${againMode?`<button class="btn ${mist.length?'':'pri'}" id="sAgain">${againLabel}</button>`:''}
     <button class="btn" id="sHome">Wróć do menu</button>
   </div>`;
   $('play').classList.add('hide');$('sum').classList.remove('hide');updLayout();
   const mode=sess.mode;
   if(mist.length)$('sMist').onclick=()=>startS('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
-  $('sAgain').onclick=()=>startS(againMode);
+  if(againMode)$('sAgain').onclick=()=>startS(againMode);
   $('sHome').onclick=()=>{sess=null;show('play')};
   renderHd();window.scrollTo(0,0);
   syncNow();
