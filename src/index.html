@@ -182,6 +182,9 @@ footer a:hover{color:var(--ink)}
 .fb .yours{margin-top:8px;font-size:15px;color:var(--mut)}.fb .yours s{color:var(--bad)}
 .fb .note2{display:inline-block;margin-top:8px;font-size:14px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,#f0a500 20%,transparent);color:light-dark(#7a5000,#ffcf66)}
 .fb .ovr{margin-top:10px;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px;color:var(--mut);min-height:40px}
+.step{margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}.step.ok{color:var(--ok)}.step.bad{color:var(--bad)}.step .dots{letter-spacing:2px;margin-right:4px;color:var(--ok)}.step.bad .dots{color:var(--bad)}
+.compact .step{margin-top:4px;font-size:13px}
+.prog2{margin:14px auto 4px;max-width:420px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.prog2 h3{margin:0 0 6px;font-size:15px}.prog2 div{margin:3px 0;font-size:15px}.prog2 .er{margin-top:8px;color:var(--mut);font-size:14px}
 .verdict{font-weight:700;font-size:15px;margin-bottom:4px}.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .tile{border:2px solid;border-radius:20px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .08s,opacity .2s,box-shadow .2s}
@@ -628,11 +631,26 @@ function renderGoal(){
   $('gPlan').innerHTML=pi?planText(false):'';
 }
 function gDue(p){const t=now();return p.filter(e=>{const s=gs(e.w);return s&&s.d<=t}).sort((a,b)=>gs(a.w).d-gs(b.w).d)}
+/* „kiedy” po polsku: dziś / jutro / za N dni */
+function whenTxt(d){const a=new Date(now());a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);const n=Math.round((b-a)/DAY);return n<=0?'dziś':n===1?'jutro':`za ${n} dni`}
+const dots=(b,n)=>'●'.repeat(Math.min(b,n))+'○'.repeat(Math.max(0,n-b));
+/* jedna linijka pod odpowiedzią: ile kroków do opanowania i kiedy następny */
+function stepLine(prev,b,next,ok,retry,moved,tgt){
+  const dd=`<span class="dots">${dots(b,tgt)}</span>`;
+  if(!ok)return `<div class="step bad">${dd} Od nowa · wróci za chwilę, a kolejny krok jutro</div>`;
+  if(retry)return `<div class="step">${dd} Poprawione · kolejny krok ${whenTxt(next)}</div>`;
+  if(!moved)return `<div class="step">${dd} Dziś już zaliczone · kolejny krok ${whenTxt(next)}</div>`;
+  if(prev<tgt&&b>=tgt)return `<div class="step ok">${dd} Opanowane! · następna powtórka ${whenTxt(next)}</div>`;
+  if(b>=tgt)return `<div class="step ok">${dd} Utrwalone · następna powtórka ${whenTxt(next)}</div>`;
+  return `<div class="step">${dd} Krok ${b}/${tgt} do opanowania · następny ${whenTxt(next)}</div>`;
+}
+function trackStep(w,k,b0,b1,tgt,ok){const key=w+'|'+k,o=sess.st.get(key)||{b0,tgt,bad:false};o.b1=b1;if(!ok)o.bad=true;sess.st.set(key,o)}
 function errItems(p){
   const o=[];
-  for(const e of p){const s=vs(e.w);if(s)for(const k of['a','p'])if(s[k].x>0&&s[k].b<VMAST)o.push({k,e,sc:s[k].x-s[k].c*.3})}
-  for(const e of gpool(p)){const s=gs(e.w);if(s&&s.x>0&&s.b<4)o.push({k:'g',e,sc:s.x-s.c*.3})}
-  return o.sort((a,b)=>b.sc-a.sc);
+  const t=now();
+  for(const e of p){const s=vs(e.w);if(s)for(const k of['a','p'])if(s[k].x>0&&s[k].b<VMAST)o.push({k,e,sc:s[k].x-s[k].c*.3,due:s[k].d<=t,d:s[k].d})}
+  for(const e of gpool(p)){const s=gs(e.w);if(s&&s.x>0&&s.b<4)o.push({k:'g',e,sc:s.x-s.c*.3,due:true,d:t})}
+  return o.sort((a,b)=>(b.due-a.due)||(b.sc-a.sc));
 }
 
 /* zakładki */
@@ -662,7 +680,8 @@ function renderHome(){
   $('moreInfo').textContent=mn+rv?`+${mn} ${nowych(mn)}${rv?' + '+rv+' powtórek':''} · ${rv+3*mn} ${kart(rv+3*mn)}`:'wszystkie słowa już w nauce';
   $('btnMore').disabled=!(mn+rv);
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
-  $('errInfo').textContent=er.length?`${er.length} do poprawy`:'';$('btnErr').disabled=!er.length;
+  const erDue=er.filter(x=>x.due).length,erNext=er.length&&!erDue?Math.min(...er.map(x=>x.d)):0;
+  $('errInfo').textContent=er.length?`${er.length} do poprawy · `+(erDue?`${erDue} na dziś`:`następny krok ${whenTxt(erNext)}`):'';$('btnErr').disabled=!er.length;
   $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}`:'po pierwszej sesji dnia';
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
   $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
@@ -761,7 +780,7 @@ function start(mode,list){
     const rest=shuffle(p.filter(e=>vs(e.w)&&!due.includes(e))).slice(0,Math.max(0,S.set.len-due.length));
     Q=shuffle([...due,...rest]).map(e=>({k,e}));
   }
-  else if(mode==='errors')Q=shuffle(errItems(p).slice(0,S.set.len)).map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e});
+  else if(mode==='errors'){const er=errItems(p),du=er.filter(x=>x.due),rest=er.filter(x=>!x.due);Q=[...shuffle(du.slice(0,S.set.len)),...shuffle(rest).slice(0,Math.max(0,S.set.len-du.length))].map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e})}
   else if(mode==='g'){
     const gp=gpool(p),d=gDue(gp).slice(0,S.set.len);
     const rest=shuffle(gp.filter(e=>!d.includes(e))).slice(0,Math.max(0,S.set.len-d.length));
@@ -769,7 +788,7 @@ function start(mode,list){
   }
   else if(mode==='plural')Q=shuffle(mpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
   if(!Q.length)return;
-  sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false};
+  sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false,st:new Map(),err0:errItems(p).length};
   for(const id of['home','sum'])$(id).classList.add('hide');$('play').classList.remove('hide');
   $('tM').querySelector('b').textContent=S.set.tiles==='un'?'UN':'LE';
   $('tF').querySelector('b').textContent=S.set.tiles==='un'?'UNE':'LA';
@@ -858,11 +877,13 @@ function answer(g){
   if(answered||!cur||sess.ended||cur.k!=='g')return;answered=true;
   const e=cur.e,ok=g===e.g,t=now();
   const s=S.w[e.w]||(S.w[e.w]={b:0,d:0,c:0,x:0});
-  s.l=t;
+  s.l=t;const gb0=s.b;
   if(ok){s.c++;s.b=cur.retry?1:Math.min(5,s.b+1);s.d=t+IV[s.b]}
   else{s.x++;s.b=0;s.d=t;sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,gItem(e,sess.mode,true))}
+  trackStep(e.w,'g',gb0,s.b,4,ok);
   logDay(ok);sessCount(ok,e.w,'g');save();
   const A=arts(e,cur.pl);
+  const gsl=stepLine(gb0,s.b,s.d,ok,!!cur.retry,true,4);
   const tm=$('tM'),tf=$('tF'),right=e.g==='m'?tm:tf,picked=g==='m'?tm:tf;
   right.classList.add('right');if(!ok)picked.classList.add('wrong');
   (e.g==='m'?tf:tm).classList.add('dim');
@@ -873,7 +894,7 @@ function answer(g){
   const main=S.set.tiles==='un'&&!cur.pl?A.indS:A.def;
   const sub=cur.pl?`${A.sing} · ${A.indS}`:(S.set.tiles==='un'?`${A.sing} · ${A.plur}`:`${A.indS} · ${A.plur}`);
   const auto=S.set.speed==='fast';
-  if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}`;
+  if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}${s.x>0?gsl:''}`;
   speak(cur.pl?A.def:A.sing);
   fitWord();
   updBar();
@@ -887,8 +908,9 @@ function vScore(item,ok){
   const prev={...d};let ins=null;d.t=t;
   if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<=t){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
   else{d.x++;d.b=0;d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
+  trackStep(e.w,item.k,prev.b,d.b,VMAST,ok);
   logDay(ok);sessCount(ok,e.w,item.k);save();
-  return{prev,ins,k:item.k,e,wasRetry:!!item.retry};
+  return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:ok&&prev.d<=t,d};
 }
 function check(idk){
   if(answered||!cur||(cur.k!=='a'&&cur.k!=='p'))return;
@@ -907,7 +929,8 @@ function check(idk){
   if(res.ok&&fast&&!res.note){timer=setTimeout(next,450);return}
   const verdict=res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
   const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}`;
-  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
+  const sl=stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST);
+  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
   if($('ovr'))$('ovr').onclick=override;
   fitWord();
   $('next').classList.remove('hide');
@@ -984,11 +1007,24 @@ function finish(){
   const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
   const againMode=sess.mode==='vrev'?(revLeft?'vrev':null):vocMode?(dayLeft?'vday':'vmore'):sess.mode;
   const mN=Math.min(npdEff(),p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
-  const againLabel=againMode==='vrev'?`Kolejne powtórki (${revLeft})`:againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:'Jeszcze raz';
+  const againLabel=againMode==='vrev'?`Kolejne powtórki (${revLeft})`:againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'&&!errItems(p0).some(x=>x.due)?'Przećwicz dodatkowo (bez zmiany terminów)':'Jeszcze raz';
   const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
+  /* postęp w tej sesji: ile słów (kierunków) o krok bliżej, ile opanowanych, ile od nowa; Moje błędy przed → po */
+  let prog='';
+  if(sess.st.size){
+    let up=0,mast=0,reset=0,same=0;for(const o of sess.st.values()){if(o.bad)reset++;else if(o.b0<o.tgt&&o.b1>=o.tgt)mast++;else if(o.b1>o.b0)up++;else same++}
+    const erNow=errItems(p0),err1=erNow.length,tEnd=new Date(now());tEnd.setHours(24,0,0,0);const tom=erNow.filter(x=>x.d<+tEnd+DAY&&!x.due).length;
+    prog=`<div class="prog2"><h3>Postęp</h3>
+      ${up?`<div>↑ <b>${up}</b> o krok bliżej opanowania</div>`:''}
+      ${mast?`<div style="color:var(--ok)">✓ <b>${mast}</b> opanowane</div>`:''}
+      ${reset?`<div style="color:var(--bad)">↺ <b>${reset}</b> od nowa (był błąd)</div>`:''}
+      ${same?`<div style="color:var(--mut)">• <b>${same}</b> dziś już zaliczone wcześniej — bez zmian</div>`:''}
+      ${sess.mode==='errors'||err1!==sess.err0?`<div class="er">Moje błędy: <b>${sess.err0}</b> → <b>${err1}</b>${err1?(tom?` · ${tom} z nich ma kolejny krok jutro`:' · kolejne kroki w następnych dniach'):' · wszystkie poprawione 🎉'}</div>`:''}
+    </div>`;
+  }
   $('sum').innerHTML=`<h2>${title}</h2>
   <div class="big">${pct}%</div>
-  <p>${sess.ok} dobrze, ${sess.bad} źle</p>${rec}
+  <p>${sess.ok} dobrze, ${sess.bad} źle</p>${rec}${prog}
   ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
     ${mist.length?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
