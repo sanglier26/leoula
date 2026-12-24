@@ -88,6 +88,13 @@ footer a:hover{color:var(--ink)}
 .mode.main{grid-column:1/-1;min-height:112px;background:color-mix(in srgb,var(--c) var(--k3),var(--base))}
 .mode.main strong{font-size:22px}
 .mode.half{grid-column:auto;padding:14px 12px 12px 14px}.mode.half strong{font-size:19px;padding-right:0;margin-top:8px}.mode.half::after{top:10px;right:10px;width:28px;height:28px;font-size:11px}
+.part{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 2px}.part>span{font-size:14px;font-weight:700;color:var(--mut)}
+.part .chip,.errbox .chip{min-height:36px;padding:6px 14px;font-weight:600}
+.part .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.errbox{grid-column:1/-1;border:2px solid color-mix(in srgb,#cc3340 60%,transparent);border-radius:18px;padding:12px 14px;background:color-mix(in srgb,#cc3340 7%,var(--card))}
+.errbox .eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.errbox strong{font-size:18px;color:color-mix(in srgb,#cc3340 85%,var(--ink))}.errbox .eh span{font-size:14px;color:var(--mut)}
+.errbox .chip{border-color:color-mix(in srgb,#cc3340 55%,transparent)}.errbox .chip.pri{background:#cc3340;color:#fff;border-color:#cc3340}
+.errbox.off{opacity:.55}
 .mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
@@ -115,10 +122,11 @@ footer a:hover{color:var(--ink)}
   <div class="modes">
     <button class="mode main half" data-mode="vrev" id="btnRev"><em>Sesja dnia</em><strong>Powtórki</strong><span id="vrevInfo"></span></button>
     <button class="mode main half" data-mode="vday"><em>Sesja dnia</em><strong>+ nowe</strong><span id="vdayInfo"></span></button>
+    <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
+    <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
     <button class="mode" data-mode="va" id="btnVa"><strong>FR → PL</strong><span id="vaInfo"></span></button>
     <button class="mode" data-mode="vp" id="btnVp"><strong>PL → FR</strong><span id="vpInfo"></span></button>
-    <button class="mode" data-mode="errors" id="btnErr"><strong>Moje błędy</strong><span id="errInfo"></span></button>
   </div>
   <h3 class="sec">Rodzaj</h3>
   <div class="modes">
@@ -373,7 +381,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   <h3>Słówka</h3>
   <div class="opt" id="npdRow"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
-  <div class="opt"><label class="t">Maksymalnie powtórek w sesji</label><div class="seg" id="sLen"></div></div>
+  <div class="opt"><label class="t">Długość ćwiczeń FR → PL, PL → FR, Le ou la, Liczba mnoga</label><div class="seg" id="sLen"></div></div>
   <div class="opt"><label class="t">Rodzajnik przy słowie</label><div class="seg" id="sTiles"></div></div>
   <h3>Rodzaj (le / la)</h3>
   <div class="opt"><label class="t">Liczba mnoga</label><div class="seg" id="sPlural"></div></div>
@@ -439,7 +447,7 @@ const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];r
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -621,8 +629,10 @@ function renderGoal(){
   let done=S.days[dkey()]?.nw||0,known=0,lrn=0;
   for(const e of p){const v=vs(e.w);if(!v)continue;lrn++;if(vMast(e.w))known++;for(const k of['a','p']){const d=v[k];if(d&&d.t>=T0&&(d.c+d.x)>0)done++}}
   const fresh=p.length-lrn,rem=vDue(p).length+3*Math.min(newLeft(),fresh),tot=done+rem,pct=tot?Math.round(100*done/tot):100;
-  $('gToday').style.width=pct+'%';$('mToday').style.width=pct+'%';$('mTodayT').textContent=`${done}/${tot}`;
-  $('gTodayT').textContent=rem?`${done} / ${tot} ${kart(tot)}`:(done?'zrobione ✓':'nic na dziś');
+  const D=dayPlan(p),nw=S.days[dkey()]?.nw||0;let rDone=0;for(const e of p){const v=vs(e.w);if(!v||v.i>=T0)continue;for(const k of['a','p'])if(v[k].t>=T0&&(v[k].c+v[k].x)>0)rDone++}
+  const rTot=rDone+D.rRem,nTot=nw+D.nRem;
+  $('gToday').style.width=pct+'%';$('mToday').style.width=pct+'%';$('mTodayT').textContent=rem?`${rDone}/${rTot} · ${nw}/${nTot}`:'✓';
+  $('gTodayT').textContent=rem?`${rDone}/${rTot} powt. · ${nw}/${nTot} nowe`:(done?'zrobione ✓':'nic na dziś');
   $('gAll').style.width=known?`max(4px,${100*known/p.length}%)`:'0';$('gLrn').style.width=lrn?`max(${known?8:4}px,${100*lrn/p.length}%)`:'0';
   const pa=Math.round(1000*known/p.length)/10;
   $('gAllT').innerHTML=`<span title="opanowane"><i class="dot k"></i>${known}</span> <span title="w nauce"><i class="dot l"></i>${lrn-known}</span> <span class="of">/ ${p.length}</span>`;
@@ -668,22 +678,44 @@ function show(t){
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 
+/* pula na dziś: wszystkie wymagalne powtórki + dzisiejsze nowe słowa; części (¼ ⅓ ½ całość) liczone od całej dziennej puli,
+   więc 4 × ¼ = cały dzień, a pasek Dziś rośnie tak samo */
+const PARTS=[[.25,'¼'],[1/3,'⅓'],[.5,'½'],[1,'Całość']];
+function dayPlan(p){
+  p=p||pool();const T0=dayEnd()-DAY,due=vDue(p);
+  const rev=[],left=[];for(const x of due)(vs(x.e.w).i>=T0?left:rev).push(x);
+  let revDone=0;for(const e of p){const v=vs(e.w);if(!v||v.i>=T0)continue;for(const k of['a','p']){const d=v[k];if(d.t>=T0&&(d.c+d.x)>0)revDone++}}
+  const fresh=p.filter(e=>!vs(e.w)).length,nTot=npdEff(),nRem=Math.min(newLeft(),fresh);
+  const f=S.set.part||1,rTot=revDone+rev.length;
+  const rp=f>=1?rev.length:Math.min(rev.length,Math.ceil(rTot*f)),np=f>=1?nRem:Math.min(nRem,Math.ceil(nTot*f));
+  return {rev,left,rp,np,rRem:rev.length,nRem,fresh,rTot};
+}
+const powt=n=>plf(n,'powtórka','powtórki','powtórek');
+let errOpt='due';const ERRX=10;
 /* ekran startowy */
 function renderHome(){
   const p=pool(),due=vDue(p),nl=Math.min(newLeft(),p.filter(e=>!vs(e.w)).length),known=p.filter(e=>vMast(e.w)).length;
   const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),mp=mpool(p).filter(e=>e.p!==e.w||e.po),er=errItems(p);
   $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${npdEff()})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
-  const rv=Math.min(due.length,S.set.len);
-  $('vdayInfo').textContent=rv+nl?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')} + ${nl} ${plf(nl,'nowe','nowe','nowych')} · ${rv+3*nl} ${kart(rv+3*nl)}`:'Na dziś wszystko zrobione 🎉';
-  $('vrevInfo').textContent=rv?`${rv} ${plf(rv,'powtórka','powtórki','powtórek')}`:'Na dziś brak powtórek';$('btnRev').disabled=!rv;
-  document.querySelector('[data-mode=vday]').disabled=!(rv+nl);
-  const fresh=p.filter(e=>!vs(e.w)).length,mn=Math.min(npdEff(),fresh);
-  $('moreInfo').textContent=mn+rv?`+${mn} ${nowych(mn)}${rv?' + '+rv+' powtórek':''} · ${rv+3*mn} ${kart(rv+3*mn)}`:'wszystkie słowa już w nauce';
-  $('btnMore').disabled=!(mn+rv);
+  const D=dayPlan(p),L=D.left.length,part=(S.set.part||1)<1;
+  const rc=D.rp+L,vc=D.rp+L+3*D.np;
+  $('vrevInfo').textContent=rc?`${D.rp}${part?' z '+D.rRem:''} ${powt(part?D.rRem:D.rp)}${L?' + '+L+' z dzisiejszych nowych':''}`:'Na dziś brak powtórek';$('btnRev').disabled=!rc;
+  $('vdayInfo').textContent=vc?`${D.rp}${part?'/'+D.rRem:''} ${powt(part?D.rRem:D.rp)} + ${D.np}${part?'/'+D.nRem:''} ${plf(part?D.nRem:D.np,'nowe','nowe','nowych')} · ${vc} ${kart(vc)}`:'Na dziś wszystko zrobione 🎉';
+  document.querySelector('[data-mode=vday]').disabled=!vc;
+  $('partChips').innerHTML=PARTS.map(([f,l])=>`<button class="chip" data-part="${f}" aria-pressed="${Math.abs((S.set.part||1)-f)<.01}">${l} (${f>=1?D.rRem:Math.min(D.rRem,Math.ceil(D.rTot*f))})</button>`).join('');
+  const mn=Math.min(npdEff(),D.fresh);
+  $('moreInfo').textContent=mn?`+${mn} ${nowych(mn)} · ${3*mn} ${kart(3*mn)}`:'wszystkie słowa już w nauce';
+  $('btnMore').disabled=!mn;
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
   const erDue=er.filter(x=>x.due).length,erNext=er.length&&!erDue?Math.min(...er.map(x=>x.d)):0;
-  $('errInfo').textContent=er.length?`${er.length} do poprawy · `+(erDue?`${erDue} na dziś`:`następny krok ${whenTxt(erNext)}`):'';$('btnErr').disabled=!er.length;
+  $('errInfo').textContent=er.length?`${er.length} do poprawy · `+(erDue?`${erDue} na dziś`:`na dziś zrobione, następny krok ${whenTxt(erNext)}`):'brak błędów 🎉';
+  const ex=Math.min(ERRX,er.length-erDue);
+  $('errBox').classList.toggle('off',!er.length);
+  $('errChips').innerHTML=!er.length?'':[
+    erDue?`<button class="chip pri" data-err="due">Na dziś (${erDue})</button>`:'',
+    ex?`<button class="chip${erDue?'':' pri'}" data-err="plus">${erDue?`Na dziś + ${ex} (${erDue+ex})`:`Dodatkowo ${ex}`}</button>`:'',
+    er.length>erDue+ex?`<button class="chip" data-err="all">Wszystkie (${er.length})</button>`:''].join('');
   $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}`:'po pierwszej sesji dnia';
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
   $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
@@ -734,6 +766,8 @@ async function startS(mode,list){
   start(mode,list);
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
+$('partChips').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;S.set.part=+b.dataset.part;save();renderHome()};
+$('errChips').onclick=e=>{const b=e.target.closest('[data-err]');if(!b)return;errOpt=b.dataset.err;startS('errors')};
 
 function streakDays(){let n=0,t=new Date();if(!S.days[dkey(t)]?.n)t=new Date(t-DAY);while(S.days[dkey(t)]?.n){n++;t=new Date(t-DAY)}return n}
 function renderHd(){renderGoal();const s=streakDays();$('hdStreak').textContent=s?`🔥 ${s} ${s===1?'dzień':'dni'} z rzędu`:''}
@@ -766,23 +800,18 @@ function weave(reviews,fresh){
 function start(mode,list){
   const p=pool();let Q=[];
   if(list)Q=list.map(x=>x.k==='g'?gItem(x.e,mode):{k:x.k,e:x.e});
-  else if(mode==='vrev')Q=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
-  else if(mode==='vday'){
-    const rv=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
-    const fr=freshList(p).slice(0,newLeft());
-    Q=weave(rv,fr);
+  else if(mode==='vrev'||mode==='vday'){
+    const D=dayPlan(p),rv=shuffle([...D.left,...D.rev.slice(0,D.rp)].map(({k,e})=>({k,e})));
+    Q=mode==='vrev'?rv:weave(rv,freshList(p).slice(0,D.np));
   }
-  else if(mode==='vmore'){
-    const rv=shuffle(vDue(p).slice(0,S.set.len).map(({k,e})=>({k,e})));
-    Q=weave(rv,freshList(p).slice(0,npdEff()));
-  }
+  else if(mode==='vmore')Q=weave([],freshList(p).slice(0,npdEff()));
   else if(mode==='va'||mode==='vp'){
     const k=mode==='va'?'a':'p';
     const due=vDue(p,[k]).slice(0,S.set.len).map(x=>x.e);
     const rest=shuffle(p.filter(e=>vs(e.w)&&!due.includes(e))).slice(0,Math.max(0,S.set.len-due.length));
     Q=shuffle([...due,...rest]).map(e=>({k,e}));
   }
-  else if(mode==='errors'){const er=errItems(p),du=er.filter(x=>x.due),rest=er.filter(x=>!x.due);Q=[...shuffle(du.slice(0,S.set.len)),...shuffle(rest).slice(0,Math.max(0,S.set.len-du.length))].map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e})}
+  else if(mode==='errors'){const er=errItems(p),du=er.filter(x=>x.due),rest=er.filter(x=>!x.due);Q=[...shuffle(du),...(errOpt==='all'?shuffle(rest):errOpt==='plus'||!du.length?shuffle(rest).slice(0,ERRX):[])].map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e})}
   else if(mode==='g'){
     const gp=gpool(p),d=gDue(gp).slice(0,S.set.len);
     const rest=shuffle(gp.filter(e=>!d.includes(e))).slice(0,Math.max(0,S.set.len-d.length));
@@ -1005,11 +1034,11 @@ function finish(){
   let rec='';
   const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
-  const revLeft=Math.min(S.set.len,vDue(pool()).length);
-  const p0=pool(),dayLeft=Math.min(S.set.len,vDue(p0).length)+Math.min(newLeft(),p0.filter(e=>!vs(e.w)).length);
-  const againMode=sess.mode==='vrev'?(revLeft?'vrev':null):vocMode?(dayLeft?'vday':'vmore'):sess.mode;
-  const mN=Math.min(npdEff(),p0.filter(e=>!vs(e.w)).length),mR=Math.min(S.set.len,vDue(p0).length),mC=mR+3*mN;
-  const againLabel=againMode==='vrev'?`Kolejne powtórki (${revLeft})`:againMode==='vday'?'Kolejna sesja':againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'&&!errItems(p0).some(x=>x.due)?'Przećwicz dodatkowo (bez zmiany terminów)':'Jeszcze raz';
+  const p0=pool(),D=dayPlan(p0),revN=D.rp+D.left.length,dayN=revN+3*D.np,partL=(S.set.part||1)<1;
+  const againMode=sess.mode==='vrev'?(revN?'vrev':null):vocMode?(dayN?'vday':(D.fresh?'vmore':null)):sess.mode;
+  const mN=Math.min(npdEff(),D.fresh),mC=3*mN;
+  const nm=(n)=>partL&&(sess.mode==='vrev'?D.rRem>D.rp:(D.rRem>D.rp||D.nRem>D.np))?'Następna część':'Reszta na dziś';
+  const againLabel=againMode==='vrev'?`${nm()} (${revN} ${powt(revN)})`:againMode==='vday'?`${nm()} (${dayN} ${kart(dayN)})`:againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'?(errItems(p0).some(x=>x.due)?'Jeszcze raz':'Przećwicz dodatkowo (bez zmiany terminów)'):'Jeszcze raz';
   const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   /* postęp w tej sesji: ile słów (kierunków) o krok bliżej, ile opanowanych, ile od nowa; Moje błędy przed → po */
   let prog='';
