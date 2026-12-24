@@ -585,7 +585,9 @@ function pool(){const c=S.set.cats;return W.filter(e=>e.r<=S.set.top&&(!c.length
 /* Le ou la: słowa, które choć raz były w sesji (sesja dnia / poćwicz więcej); liczba mnoga: tylko opanowane */
 const gpool=p=>(p||pool()).filter(e=>vs(e.w));
 const mpool=p=>(p||pool()).filter(e=>vMast(e.w));
-function vDue(p,dirs=['a','p']){const t=now(),o=[];for(const e of p){const s=vs(e.w);if(!s)continue;for(const k of dirs)if(s[k].d<=t)o.push({k,e,d:s[k].d})}return o.sort((a,b)=>a.d-b.d)}
+/* termin liczony w dniach: wszystko z terminem dzisiaj (do północy) jest do zrobienia od rana */
+const dayEnd=()=>{const d=new Date(now());d.setHours(24,0,0,0);return +d};
+function vDue(p,dirs=['a','p']){const t=dayEnd()-1,o=[];for(const e of p){const s=vs(e.w);if(!s)continue;for(const k of dirs)if(s[k].d<=t)o.push({k,e,d:s[k].d})}return o.sort((a,b)=>a.d-b.d)}
 function freshList(p){const f=p.filter(e=>!vs(e.w));return S.set.vorder==='freq'?f.sort((a,b)=>a.r-b.r):shuffle(f)}
 const plf=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<12||n%100>14))?b:c;
 const kart=n=>{const a=n%10,b=n%100;return n===1?'karta':(a>=2&&a<=4&&(b<12||b>14))?'karty':'kart'};
@@ -630,16 +632,16 @@ function renderGoal(){
   else $('gMark').style.display='none';
   $('gPlan').innerHTML=pi?planText(false):'';
 }
-function gDue(p){const t=now();return p.filter(e=>{const s=gs(e.w);return s&&s.d<=t}).sort((a,b)=>gs(a.w).d-gs(b.w).d)}
+function gDue(p){const t=dayEnd()-1;return p.filter(e=>{const s=gs(e.w);return s&&s.d<=t}).sort((a,b)=>gs(a.w).d-gs(b.w).d)}
 /* „kiedy” po polsku: dziś / jutro / za N dni */
 function whenTxt(d){const a=new Date(now());a.setHours(0,0,0,0);const b=new Date(d);b.setHours(0,0,0,0);const n=Math.round((b-a)/DAY);return n<=0?'dziś':n===1?'jutro':`za ${n} dni`}
 const dots=(b,n)=>'●'.repeat(Math.min(b,n))+'○'.repeat(Math.max(0,n-b));
 /* jedna linijka pod odpowiedzią: ile kroków do opanowania i kiedy następny */
-function stepLine(prev,b,next,ok,retry,moved,tgt){
+function stepLine(prev,b,next,ok,retry,moved,tgt,doneToday=true){
   const dd=`<span class="dots">${dots(b,tgt)}</span>`;
   if(!ok)return `<div class="step bad">${dd} Od nowa · wróci za chwilę, a kolejny krok jutro</div>`;
   if(retry)return `<div class="step">${dd} Poprawione · kolejny krok ${whenTxt(next)}</div>`;
-  if(!moved)return `<div class="step">${dd} Dziś już zaliczone · kolejny krok ${whenTxt(next)}</div>`;
+  if(!moved)return `<div class="step">${dd} ${doneToday?'Dziś już zaliczone':'Przed terminem, bez zmian'} · kolejny krok ${whenTxt(next)}</div>`;
   if(prev<tgt&&b>=tgt)return `<div class="step ok">${dd} Opanowane! · następna powtórka ${whenTxt(next)}</div>`;
   if(b>=tgt)return `<div class="step ok">${dd} Utrwalone · następna powtórka ${whenTxt(next)}</div>`;
   return `<div class="step">${dd} Krok ${b}/${tgt} do opanowania · następny ${whenTxt(next)}</div>`;
@@ -648,7 +650,7 @@ function trackStep(w,k,b0,b1,tgt,ok){const key=w+'|'+k,o=sess.st.get(key)||{b0,t
 function errItems(p){
   const o=[];
   const t=now();
-  for(const e of p){const s=vs(e.w);if(s)for(const k of['a','p'])if(s[k].x>0&&s[k].b<VMAST)o.push({k,e,sc:s[k].x-s[k].c*.3,due:s[k].d<=t,d:s[k].d})}
+  for(const e of p){const s=vs(e.w);if(s)for(const k of['a','p'])if(s[k].x>0&&s[k].b<VMAST)o.push({k,e,sc:s[k].x-s[k].c*.3,due:s[k].d<dayEnd(),d:s[k].d})}
   for(const e of gpool(p)){const s=gs(e.w);if(s&&s.x>0&&s.b<4)o.push({k:'g',e,sc:s.x-s.c*.3,due:true,d:t})}
   return o.sort((a,b)=>(b.due-a.due)||(b.sc-a.sc));
 }
@@ -906,11 +908,11 @@ function answer(g){
 function vScore(item,ok){
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
   const prev={...d};let ins=null;d.t=t;
-  if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<=t){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
+  if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<dayEnd()){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
   else{d.x++;d.b=0;d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
   trackStep(e.w,item.k,prev.b,d.b,VMAST,ok);
   logDay(ok);sessCount(ok,e.w,item.k);save();
-  return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:ok&&prev.d<=t,d};
+  return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:ok&&prev.d<dayEnd(),d};
 }
 function check(idk){
   if(answered||!cur||(cur.k!=='a'&&cur.k!=='p'))return;
@@ -929,7 +931,7 @@ function check(idk){
   if(res.ok&&fast&&!res.note){timer=setTimeout(next,450);return}
   const verdict=res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
   const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}`;
-  const sl=stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST);
+  const sl=stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
   $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
   if($('ovr'))$('ovr').onclick=override;
   fitWord();
@@ -1018,7 +1020,7 @@ function finish(){
       ${up?`<div>↑ <b>${up}</b> o krok bliżej opanowania</div>`:''}
       ${mast?`<div style="color:var(--ok)">✓ <b>${mast}</b> opanowane</div>`:''}
       ${reset?`<div style="color:var(--bad)">↺ <b>${reset}</b> od nowa (był błąd)</div>`:''}
-      ${same?`<div style="color:var(--mut)">• <b>${same}</b> dziś już zaliczone wcześniej — bez zmian</div>`:''}
+      ${same?`<div style="color:var(--mut)">• <b>${same}</b> bez zmian (dziś już zaliczone albo przed terminem)</div>`:''}
       ${sess.mode==='errors'||err1!==sess.err0?`<div class="er">Moje błędy: <b>${sess.err0}</b> → <b>${err1}</b>${err1?(tom?` · ${tom} z nich ma kolejny krok jutro`:' · kolejne kroki w następnych dniach'):' · wszystkie poprawione 🎉'}</div>`:''}
     </div>`;
   }
