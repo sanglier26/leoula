@@ -153,6 +153,13 @@ footer a:hover{color:var(--ink)}
 .tags{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .pl{background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-weight:600}
 .dir{font-weight:700;color:var(--ink)}
+.ac{color:var(--acx);text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em}
+:root{--acx:light-dark(#d97706,#ffb547)}
+.accl{margin-top:10px;font-size:13.5px;line-height:1.35;color:var(--mut);text-align:left;display:grid;gap:4px}.accl b{font-size:17px;margin-right:4px}
+.cpmsg{margin-top:8px;font-size:14.5px;font-weight:600;color:var(--bad);min-height:1px}.cpmsg:empty{display:none}
+.compact .accl{margin-top:4px;font-size:12px;gap:1px;line-height:1.3}.compact .accl b{font-size:14px}.compact .accl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compact .intro-tr{font-size:18px!important}.compact .intro-sub{display:none}.compact .cpmsg{margin-top:4px;font-size:13.5px}
+.newb.badb{background:var(--bad);color:#fff}
 .newb{background:#f0a500;color:#1b1b1b;border-radius:6px;padding:1px 8px;font-weight:700}
 .wtr{font-size:18px;color:var(--mut);margin:-2px 0 4px;min-height:1.4em}
 .fb.showtr .tr{display:none}
@@ -252,7 +259,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
     <div class="acc" id="accBar"></div>
     <div class="vbtn" id="vbtn"><button id="idk">Nie wiem</button><button class="chk" id="chk">Sprawdź ↵</button></div>
   </div>
-  <div class="ibtn hide" id="iUI"><button id="iKnow">Już to znam</button><button class="go" id="iGo">Dalej ↵</button></div>
+  <div class="ibtn hide" id="iUI"><button id="iKnow">Już to znam</button><button class="go" id="iGo">Gotowe ↵</button></div>
   <button class="next hide" id="next"><span>Dalej ↵</span></button>
 </section>
 
@@ -398,6 +405,29 @@ const H_ASP=new Set(['haine','hasard','honte','héros','hauteur','hâte','hall',
 const ACC=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë','œ'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* litery z akcentami wyróżnione kolorem i podkreśleniem */
+const ACRE=/[éèêëàâäîïôöûùüçœæÿ]/gi;
+const hl=s=>esc(s).replace(ACRE,c=>`<span class="ac">${c}</span>`);
+const ACCINFO={
+ 'é':['akcent ostry: wąskie „e”','na początku słowa często = dawne s: école ~ school'],
+ 'è':['akcent ciężki: szerokie, otwarte „e”','mère, père'],
+ 'ê':['daszek: otwarte „e”','często zniknięte s: forêt ~ forest'],
+ 'ë':['tréma','czytaj osobno: Noël = no-el'],
+ 'à':['akcent ciężki','wymowa bez zmian'],
+ 'â':['daszek','często zniknięte s: château ~ castle'],
+ 'î':['daszek','często zniknięte s: île ~ isle'],
+ 'ï':['tréma','czytaj osobno: maïs = ma-is'],
+ 'ô':['daszek: zamknięte „o”','często zniknięte s: hôpital ~ hospital'],
+ 'û':['daszek','często zniknięte s: goût ~ gusto'],
+ 'ù':['akcent ciężki','wymowa bez zmian'],
+ 'ü':['tréma','czytaj osobno'],
+ 'ç':['cédille','c czytane jak s: garçon, leçon'],
+ 'œ':['o + e złączone','czytane jak „eu”: sœur, cœur'],
+ 'æ':['a + e złączone','czytane jak „é”'],
+ 'ÿ':['tréma','czytaj osobno']};
+const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];return seen.length?`<div class="accl">${seen.map(c=>{const x=ACCINFO[c]||['',''];return `<div><b class="ac">${c}</b> ${esc(x[0])} · ${esc(x[1])}</div>`}).join('')}</div>`:''};
+const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
+const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
 const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
@@ -750,7 +780,7 @@ function speak(txt){
 }
 function showUI(which){
   $('gUI').classList.toggle('hide',which!=='g');
-  $('vUI').classList.toggle('hide',which!=='v');
+  $('vUI').classList.toggle('hide',which!=='v'&&which!=='i');
   $('iUI').classList.toggle('hide',which!=='i');
   $('pTr').classList.toggle('hide',which!=='g');
 }
@@ -766,21 +796,25 @@ function next(){
   $('wCat').textContent=CATS[e.c];
   if(cur.k==='g'){
     showUI('g');
-    $('word').textContent=cur.pl?e.p:e.w;
+    $('word').innerHTML=hl(cur.pl?e.p:e.w);
     $('wPl').innerHTML=cur.pl?'<span class="pl">l. mnoga</span>':(cur.retry?'↻ powtórka':'');
     for(const t of[$('tM'),$('tF')]){t.className=t.id==='tM'?'tile m':'tile f';t.disabled=false}
   }else if(cur.k==='intro'){
     showUI('i');
     const A=arts(e);
     $('wPl').innerHTML='<span class="newb">Nowe słowo</span>';
-    $('word').textContent=frForm(e);$('word').classList.add(e.g);
-    $('fb').innerHTML=`<div class="tr" style="font-size:22px;margin-top:2px">${esc(e.t)}</div><div class="sub" style="margin-top:8px">${esc(e.po?A.indS:[A.sing,A.indS,A.plur].filter((x,i,a)=>a.indexOf(x)===i&&x!==frForm(e)).join(' · '))}</div>`;
+    $('word').innerHTML=hl(frForm(e));$('word').classList.add(e.g);
+    $('fb').innerHTML=`<div class="tr intro-tr" style="font-size:22px;margin-top:2px">${esc(e.t)}</div><div class="sub intro-sub" style="margin-top:8px">${hl(e.po?A.indS:[A.sing,A.indS,A.plur].filter((x,i,a)=>a.indexOf(x)===i&&x!==frForm(e)).join(' · '))}</div>${accLegend(frForm(e))}<div class="cpmsg" id="cpMsg"></div>`;
+    const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder='przepisz po francusku…';
+    const need=[...new Set((frForm(e).toLowerCase().match(ACRE)||[]))];
+    $('accBar').innerHTML=need.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
+    a.focus({preventScroll:true});
     speak(frForm(e));
   }else{
     showUI('v');
     const fr=cur.k==='a';
     $('wPl').innerHTML=`<span class="dir">${fr?'FR → PL':'PL → FR'}</span>${cur.retry?' · ↻':''}`;
-    $('word').textContent=fr?frForm(e):e.t;
+    $('word').innerHTML=fr?hl(frForm(e)):esc(e.t);
     const a=$('ans');a.value='';a.classList.remove('done');a.lang=fr?'pl':'fr';
     a.placeholder=fr?'po polsku…':'po francusku, z rodzajnikiem…';
     $('accBar').innerHTML=fr?'':ACC.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
@@ -864,7 +898,7 @@ function check(idk){
   updBar();
   if(res.ok&&fast&&!res.note){timer=setTimeout(next,450);return}
   const verdict=res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
-  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${esc(frForm(e))}</div>`:`<div class="art ${e.g}">${esc(frForm(e))}</div><div class="sub">${esc(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>`;
+  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}`;
   $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
   if($('ovr'))$('ovr').onclick=override;
   fitWord();
@@ -895,13 +929,25 @@ function introDone(known){
   if(known){const before=sess.Q.length;sess.Q=sess.Q.filter(x=>!(x.e===e&&(x.k==='a'||x.k==='p')));sess.total-=before-sess.Q.length}
   sess.first++;save();renderGoal();next();
 }
-$('iGo').onclick=()=>introDone(false);$('iKnow').onclick=()=>introDone(true);
+function copyCheck(){
+  if(!cur||cur.k!=='intro'||answered)return;
+  const want=frForm(cur.e),got=$('ans').value,m=$('cpMsg');
+  const compact=document.body.classList.contains('compact'),say=(short,long)=>{if(compact){$('wPl').innerHTML=`<span class="newb badb">${short}</span>`}else if(m)m.innerHTML=long};
+  if(!got.trim()){$('ans').focus();say('Przepisz słowo','Przepisz słowo, żeby przejść dalej.');return}
+  if(cpNorm(got)===cpNorm(want)){$('card').className='card okc pop';speak(want);$('ans').classList.add('done');lockedVal=got;answered=true;setTimeout(()=>{answered=false;introDone(false)},450);return}
+  $('card').className='card shake';void $('card').offsetWidth;
+  const miss=stripAcc(cpNorm(got))===stripAcc(cpNorm(want));
+  say(miss?'Uważaj na akcenty':'Przepisz dokładnie',miss?`Prawie — uważaj na akcenty: ${hl(want)}`:`Przepisz dokładnie: ${hl(want)}`);
+  fitWord();
+}
+$('iGo').onclick=copyCheck;$('iKnow').onclick=()=>introDone(true);
 $('chk').onclick=()=>check(false);$('idk').onclick=()=>check(true);
-$('ans').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(!answered)check(false);else next()}});
+$('ans').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(cur?.k==='intro'){copyCheck();return}if(!answered)check(false);else next()}});
 $('accBar').addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-c]'))ev.preventDefault()});
 /* przyciski pod polem odpowiedzi nie zabierają mu fokusu — klawiatura zostaje otwarta */
 let lockedVal='';
-for(const id of['chk','idk','next'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p')&&document.activeElement===$('ans'))ev.preventDefault()});
+for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro')&&document.activeElement===$('ans'))ev.preventDefault()});
+$('word').addEventListener('click',()=>{if(cur&&(cur.k==='intro'||cur.k==='g'||cur.k==='a'))speak(cur.k==='g'&&cur.pl?cur.e.p:frForm(cur.e))});
 $('fb').addEventListener('pointerdown',ev=>{if(ev.target.closest('#ovr')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('ans').addEventListener('beforeinput',ev=>{if(answered)ev.preventDefault()});
 $('ans').addEventListener('input',()=>{if(answered&&$('ans').value!==lockedVal)$('ans').value=lockedVal});
@@ -913,7 +959,7 @@ document.addEventListener('keydown',ev=>{
   if(tab!=='play'||!sess||sess.ended||$('play').classList.contains('hide'))return;
   if(ev.target.matches('input,textarea,select'))return;
   const k=ev.key;
-  if(cur?.k==='intro'&&(k==='Enter'||k===' ')){ev.preventDefault();introDone(false);return}
+  if(cur?.k==='intro'&&k==='Enter'){ev.preventDefault();copyCheck();return}
   if(cur?.k==='g'&&!answered&&(k==='ArrowLeft'||k==='1')){ev.preventDefault();answer('m')}
   else if(cur?.k==='g'&&!answered&&(k==='ArrowRight'||k==='2')){ev.preventDefault();answer('f')}
   else if((k==='Enter'||k===' ')&&answered){ev.preventDefault();next()}
