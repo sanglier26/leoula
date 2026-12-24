@@ -36,9 +36,11 @@ header{background:var(--top);color:#fff;position:sticky;top:0;z-index:5;padding-
 .gk{font-weight:700;color:#fff}
 .gb{position:relative;height:9px;border-radius:9px;background:rgba(255,255,255,.14);overflow:visible}
 .gb i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:#4cd08a;width:0;transition:width .5s}
-.gb i.lrn{background:rgba(76,208,138,.38)}
+.gb i.lrn{background:#f2c94c}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 1px 0;vertical-align:middle}.dot.k{background:#4cd08a}.dot.l{background:#f2c94c}.gt .of{opacity:.7}
 .gb b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;border-radius:2px;display:none}
 .gt{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:92px}
+.gleg{display:flex;gap:14px;margin-top:3px;color:#9fb0d4;font-size:11.5px}
 .gp{margin-top:3px;color:#9fb0d4}.gp:empty{display:none}
 .gp .ahead{color:#4cd08a;font-weight:700}.gp .behind{color:#ffb35c;font-weight:700}
 nav{max-width:760px;margin:auto;display:flex;gap:2px;padding:6px 8px 0;overflow-x:auto}
@@ -63,6 +65,7 @@ footer a:hover{color:var(--ink)}
     <div class="gl"><span class="gk">Dziś</span><div class="gb"><i id="gToday"></i></div><span class="gt" id="gTodayT"></span></div>
     <div class="gl"><span class="gk">Całość</span><div class="gb"><i class="lrn" id="gLrn"></i><i id="gAll"></i><b id="gMark"></b></div><span class="gt" id="gAllT"></span></div>
     <div class="gp" id="gPlan"></div>
+    <div class="gleg"><span><i class="dot k"></i>opanowane</span><span><i class="dot l"></i>w nauce</span></div>
   </div>
 </header>
 
@@ -615,9 +618,10 @@ function renderGoal(){
   const fresh=p.length-lrn,rem=vDue(p).length+3*Math.min(newLeft(),fresh),tot=done+rem,pct=tot?Math.round(100*done/tot):100;
   $('gToday').style.width=pct+'%';$('mToday').style.width=pct+'%';$('mTodayT').textContent=`${done}/${tot}`;
   $('gTodayT').textContent=rem?`${done} / ${tot} ${kart(tot)}`:(done?'zrobione ✓':'nic na dziś');
-  $('gAll').style.width=(100*known/p.length)+'%';$('gLrn').style.width=(100*lrn/p.length)+'%';
+  $('gAll').style.width=known?`max(4px,${100*known/p.length}%)`:'0';$('gLrn').style.width=lrn?`max(${known?8:4}px,${100*lrn/p.length}%)`:'0';
   const pa=Math.round(1000*known/p.length)/10;
-  $('gAllT').textContent=`${known} / ${p.length} · ${pa}%`;$('mAllT').textContent=`${pa}%`;
+  $('gAllT').innerHTML=`<span title="opanowane"><i class="dot k"></i>${known}</span> <span title="w nauce"><i class="dot l"></i>${lrn-known}</span> <span class="of">/ ${p.length}</span>`;
+  $('mAllT').innerHTML=`<i class="dot k"></i>${known} <i class="dot l"></i>${lrn-known}`;
   const pi=planInfo(p);
   if(pi){$('gMark').style.display='block';$('gMark').style.left=Math.min(100,100*pi.exp/p.length)+'%';$('gMark').title='Plan: tyle słów powinno być już w nauce'}
   else $('gMark').style.display='none';
