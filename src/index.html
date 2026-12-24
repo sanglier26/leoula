@@ -153,8 +153,11 @@ footer a:hover{color:var(--ink)}
 .tags{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .pl{background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-weight:600}
 .dir{font-weight:700;color:var(--ink)}
-.ac{color:var(--acx);text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em}
-:root{--acx:light-dark(#d97706,#ffb547)}
+.ac{color:var(--acx);text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:.09em;text-underline-offset:.12em}
+/* każdy rodzaj akcentu ma swój kolor i styl podkreślenia: ostry é, ciężki è à ù, daszek ê â î ô û, tréma ë ï, cédille/ligatury ç œ */
+:root{--acx:light-dark(#d97706,#ffb547);--a-aig:light-dark(#0f9d58,#3ddc84);--a-grv:light-dark(#e65100,#ff9e40);--a-crc:light-dark(#8e24aa,#d08cff);--a-trm:light-dark(#00838f,#4dd8e6);--a-ced:light-dark(#795548,#d7b49e)}
+.ac.aig{color:var(--a-aig)}.ac.grv{color:var(--a-grv);text-decoration-style:dashed}.ac.crc{color:var(--a-crc);text-decoration-style:double;text-decoration-thickness:.06em}.ac.trm{color:var(--a-trm);text-decoration-style:dotted;text-decoration-thickness:.12em}.ac.ced{color:var(--a-ced);text-decoration-style:wavy;text-decoration-thickness:.05em}
+.acc button.aig{color:var(--a-aig);border-color:var(--a-aig)}.acc button.grv{color:var(--a-grv);border-color:var(--a-grv)}.acc button.crc{color:var(--a-crc);border-color:var(--a-crc)}.acc button.trm{color:var(--a-trm);border-color:var(--a-trm)}.acc button.ced{color:var(--a-ced);border-color:var(--a-ced)}
 .accl{margin-top:10px;font-size:13.5px;line-height:1.35;color:var(--mut);text-align:left;display:grid;gap:4px}.accl b{font-size:17px;margin-right:4px}
 .cpmsg{margin-top:8px;font-size:14.5px;font-weight:600;color:var(--bad);min-height:1px}.cpmsg:empty{display:none}
 .compact .accl{margin-top:4px;font-size:12px;gap:1px;line-height:1.3}.compact .accl b{font-size:14px}.compact .accl div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -407,7 +410,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* litery z akcentami wyróżnione kolorem i podkreśleniem */
 const ACRE=/[éèêëàâäîïôöûùüçœæÿ]/gi;
-const hl=s=>esc(s).replace(ACRE,c=>`<span class="ac">${c}</span>`);
+const ACT=c=>{c=c.toLowerCase();return 'é'===c?'aig':'èàù'.includes(c)?'grv':'êâîôû'.includes(c)?'crc':'ëïüÿä ö'.includes(c)?'trm':'ced'};
+const hl=s=>esc(s).replace(ACRE,c=>`<span class="ac ${ACT(c)}">${c}</span>`);
 const ACCINFO={
  'é':['akcent ostry: wąskie „e”','na początku słowa często = dawne s: école ~ school'],
  'è':['akcent ciężki: szerokie, otwarte „e”','mère, père'],
@@ -425,7 +429,7 @@ const ACCINFO={
  'œ':['o + e złączone','czytane jak „eu”: sœur, cœur'],
  'æ':['a + e złączone','czytane jak „é”'],
  'ÿ':['tréma','czytaj osobno']};
-const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];return seen.length?`<div class="accl">${seen.map(c=>{const x=ACCINFO[c]||['',''];return `<div><b class="ac">${c}</b> ${esc(x[0])} · ${esc(x[1])}</div>`}).join('')}</div>`:''};
+const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];return seen.length?`<div class="accl">${seen.map(c=>{const x=ACCINFO[c]||['',''];return `<div><b class="ac ${ACT(c)}">${c}</b> ${esc(x[0])} · ${esc(x[1])}</div>`}).join('')}</div>`:''};
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
@@ -807,7 +811,7 @@ function next(){
     $('fb').innerHTML=`<div class="tr intro-tr" style="font-size:22px;margin-top:2px">${esc(e.t)}</div><div class="sub intro-sub" style="margin-top:8px">${hl(e.po?A.indS:[A.sing,A.indS,A.plur].filter((x,i,a)=>a.indexOf(x)===i&&x!==frForm(e)).join(' · '))}</div>${accLegend(frForm(e))}<div class="cpmsg" id="cpMsg"></div>`;
     const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder='przepisz po francusku…';
     const need=[...new Set((frForm(e).toLowerCase().match(ACRE)||[]))];
-    $('accBar').innerHTML=need.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
+    $('accBar').innerHTML=need.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
     a.focus({preventScroll:true});
     speak(frForm(e));
   }else{
@@ -817,7 +821,7 @@ function next(){
     $('word').innerHTML=fr?hl(frForm(e)):esc(e.t);
     const a=$('ans');a.value='';a.classList.remove('done');a.lang=fr?'pl':'fr';
     a.placeholder=fr?'po polsku…':'po francusku, z rodzajnikiem…';
-    $('accBar').innerHTML=fr?'':ACC.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
+    $('accBar').innerHTML=fr?'':ACC.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');
     $('chk').disabled=$('idk').disabled=false;$('vbtn').classList.remove('hide');$('accBar').classList.remove('hide');
     if(fr)speak(frForm(e));
     a.focus({preventScroll:true});
