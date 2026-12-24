@@ -331,6 +331,9 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
 .dl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
 .dw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .dw:last-child{border:0}
+.stch{margin:0 0 12px}.stch .chip{font-weight:600}.stch .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.stch .chip b{font-weight:800;margin-left:4px}
+.dw .pr{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}.dw .pr .d{letter-spacing:1px;color:var(--ok)}
+#gAllT,#mAllT{cursor:pointer}
 .dw .a{font-weight:600}.dw .t{color:var(--mut);font-size:14px}
 .badge{font-size:12px;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .b0{background:var(--line);color:var(--mut)}.b1{background:color-mix(in srgb,#f0a500 22%,transparent);color:light-dark(#8a5a00,#ffcf66)}.b2{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
@@ -345,17 +348,17 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
 .rl span.x{grid-column:1/-1;color:var(--mut);font-size:13px}
 </style>
 <section id="dict" class="dc hide">
-  <h2>Końcówki</h2>
-  <div class="rg" id="rules"></div>
-  <h3>Wszystkie słowa</h3>
+  <h2>Słowa</h2>
+  <div class="chips stch" id="stChips"></div>
   <input type="search" id="q" placeholder="Szukaj po francusku lub po polsku…" autocomplete="off">
   <div class="dfil">
     <select id="fG"><option value="">Oba rodzaje</option><option value="m">Męskie</option><option value="f">Żeńskie</option></select>
-    <select id="fS"><option value="">Każdy status</option><option value="0">Nowe</option><option value="1">W nauce</option><option value="2">Znane</option><option value="x">Z błędami</option></select>
-    <select id="fC"><option value="">Wszystkie kategorie</option></select>
+        <select id="fC"><option value="">Wszystkie kategorie</option></select>
   </div>
   <div class="dl" id="dlist"></div>
   <button class="more hide" id="dmore">Pokaż więcej</button>
+  <h2 style="margin-top:34px">Końcówki</h2>
+  <div class="rg" id="rules"></div>
 </section>
 
 <style>
@@ -1122,15 +1125,24 @@ function renderDict(){
   dShown=150;drawDict();
 }
 const errOf=w=>{const s=vs(w),g=gs(w);return(s?s.a.x+s.p.x:0)+(g?g.x:0)};
+let dStat='';
+const STATS=[['','Wszystkie'],['2','Znane'],['1','W nauce'],['x','Z błędami'],['0','Nieruszone']];
 function drawDict(){
-  const q=$('q').value.trim().toLowerCase(),g=$('fG').value,s=$('fS').value,c=$('fC').value;
-  const L=W.filter(e=>(!q||e.w.includes(q)||e.p.includes(q)||e.t.toLowerCase().includes(q))&&(!g||e.g===g)&&(!c||e.c===c)&&(!s||(s==='x'?errOf(e.w)>0:String(vLevel(e.w))===s)));
-  const lab=['nowe','w nauce','znane'];
-  $('dlist').innerHTML=L.length?L.slice(0,dShown).map(e=>{const lv=vLevel(e.w),x=errOf(e.w);return`<div class="dw"><div><span class="a ${e.g}">${esc(arts(e).sing)}</span> <span class="t">— ${esc(e.t)}</span></div><span class="badge b${lv}">${lab[lv]}${x?' · '+x+'×✗':''}</span></div>`}).join(''):'<div class="empty">Nic nie znaleziono.</div>';
+  const q=$('q').value.trim().toLowerCase(),g=$('fG').value,s=dStat,c=$('fC').value;
+  const cnt={'':W.length,0:0,1:0,2:0,x:0};for(const e of W){cnt[vLevel(e.w)]++;if(errOf(e.w)>0)cnt.x++}
+  $('stChips').innerHTML=STATS.map(([v,l])=>`<button class="chip" data-st="${v}" aria-pressed="${s===v}">${v==='2'?'<i class="dot k"></i>':v==='1'?'<i class="dot l"></i>':''}${l}<b>${cnt[v]}</b></button>`).join('');
+  let L=W.filter(e=>(!q||e.w.includes(q)||e.p.includes(q)||e.t.toLowerCase().includes(q))&&(!g||e.g===g)&&(!c||e.c===c)&&(!s||(s==='x'?errOf(e.w)>0:String(vLevel(e.w))===s)));
+  if(s==='1'||s==='x'){const nd=e=>{const v=vs(e.w);return v?Math.min(v.a.d,v.p.d):Infinity};L=[...L].sort((a,b)=>nd(a)-nd(b))}
+  const lab=['nieruszone','w nauce','znane'];
+  const prog=e=>{const v=vs(e.w);if(!v)return '';const one=(k,n)=>`${n} <span class="d">${dots(Math.min(v[k].b,VMAST),VMAST)}</span>`;const nx=Math.min(v.a.d,v.p.d);return `<span class="pr">${one('a','FR→PL')} · ${one('p','PL→FR')} · ${nx<dayEnd()?'powtórka dziś':'powtórka '+whenTxt(nx)}</span>`};
+  $('dlist').innerHTML=L.length?L.slice(0,dShown).map(e=>{const lv=vLevel(e.w),x=errOf(e.w);return`<div class="dw"><div><span class="a ${e.g}">${hl(arts(e).sing)}</span> <span class="t">— ${esc(e.t)}</span>${prog(e)}</div><span class="badge b${lv}">${lab[lv]}${x?' · '+x+' '+plf(x,'błąd','błędy','błędów'):''}</span></div>`}).join(''):'<div class="empty">Nic nie znaleziono.</div>';
   $('dmore').classList.toggle('hide',L.length<=dShown);
   $('dmore').textContent=`Pokaż więcej (${L.length-dShown})`;
 }
-$('q').oninput=$('fG').onchange=$('fS').onchange=$('fC').onchange=()=>{dShown=150;drawDict()};
+$('q').oninput=$('fG').onchange=$('fC').onchange=()=>{dShown=150;drawDict()};
+$('stChips').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;dStat=b.dataset.st;dShown=150;drawDict()};
+const openDict=st=>{dStat=st;$('q').value='';show('dict');window.scrollTo(0,0)};
+$('gAllT').onclick=e=>openDict(e.target.closest('[title="opanowane"]')?'2':'1');
 $('dmore').onclick=()=>{dShown+=300;drawDict()};
 
 /* ustawienia */
