@@ -461,6 +461,7 @@ function load(d){
   let o=null;
   try{o=raw?JSON.parse(raw):(d&&d.S)||null}catch(e){}
   if(o&&o.v===1)merge(o);
+  if(S.voc&&S.voc['~plan'])delete S.voc['~plan'];
   if(!S.set.m2){if(S.set.top===1000)S.set.top=99999;S.set.m2=1}
 }
 let dirty=false;
@@ -470,7 +471,12 @@ function save(quiet){if(!quiet)dirty=true;try{localStorage.setItem(KEY,JSON.stri
 const SYNC_URL='https://leoula-sync.pturkowski.workers.dev/p/';
 const SYNC_RE=/^[A-Z0-9_-]{6,64}$/;
 let syncing=null;
-const progress=()=>({v:1,voc:S.voc,w:S.w,days:S.days,best:S.best});
+/* plan nauki jedzie przez serwer jako ukryty wpis '~plan' w voc: serwer scala voc rekordami wg czasu t,
+   więc wygrywa nowsza zmiana planu (bez zmian w workerze) */
+const PLANK='~plan';
+const planTs=()=>S.set.plan?(S.set.plan.ts||0):-1;
+const progress=()=>{const voc=S.set.plan?{...S.voc,[PLANK]:{a:{t:S.set.plan.ts||0,c:0,x:0,plan:S.set.plan},p:{t:S.set.plan.ts||0,c:0,x:0},i:0}}:S.voc;return {v:1,voc,w:S.w,days:S.days,best:S.best}};
+function takePlan(m){const r=m.voc[PLANK];delete m.voc[PLANK];const pl=r?.a?.plan;if(pl&&(r.a.t||0)>planTs()){S.set.plan={...pl,ts:r.a.t||0};return true}return false}
 function newerRec(x,y){if(!x)return y;if(!y)return x;const tx=x.t||0,ty=y.t||0;if(tx!==ty)return tx>ty?x:y;return(x.c||0)+(x.x||0)>=(y.c||0)+(y.x||0)?x:y}
 function mergeP(A,B){
   A=A||{};B=B||{};const out={voc:{},w:{},days:{},best:{}},ks=o=>Object.keys(o||{});
@@ -488,8 +494,8 @@ function syncNow(opt={}){
     try{
       const r=await fetch(SYNC_URL+encodeURIComponent(code),{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctl.signal,keepalive:!!opt.keepalive&&body.length<60000});
       if(!r.ok)throw 0;
-      const m=mergeP(progress(),await r.json());
-      S.voc=m.voc;S.w=m.w;S.days=m.days;S.best={...S.best,...m.best};
+      const m=mergeP(progress(),await r.json()),gotPlan=takePlan(m);
+      S.voc=m.voc;if(gotPlan){renderGoal();if(tab==='set')renderSet();if(tab==='play'&&!sess)renderHome()}S.w=m.w;S.days=m.days;S.best={...S.best,...m.best};
       dirty=false;S.set.syncAt=Date.now();S.set.syncErr='';
     }catch(e){S.set.syncErr=navigator.onLine===false?'brak internetu':'nie udało się połączyć z serwerem'}
     finally{clearTimeout(to);syncing=null;save(true);drawSync()}
@@ -1180,8 +1186,8 @@ $('syncGo').onclick=()=>syncNow();
 $('syncOff').onclick=()=>{S.set.sync='';S.set.syncAt=0;S.set.syncErr='';save(true);drawSync()};
 $('sTr').onchange=e=>{S.set.tr=e.target.checked;save();drawQuick()};
 $('sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
-function setPlan(m){const p=pool(),t=new Date(now());const e=new Date(t);e.setMonth(e.getMonth()+m);S.set.plan={on:true,m,s:dkey(t),e:dkey(e),i0:p.filter(x=>vs(x.w)).length-(S.days[dkey()]?.nw||0)};save();renderSet();renderGoal()}
-$('sPlan').onchange=e=>{if(e.target.checked)setPlan(S.set.plan?.m||12);else{S.set.plan={...(S.set.plan||{}),on:false};save();renderSet();renderGoal()}};
+function setPlan(m){const p=pool(),t=new Date(now());const e=new Date(t);e.setMonth(e.getMonth()+m);S.set.plan={on:true,m,s:dkey(t),e:dkey(e),i0:p.filter(x=>vs(x.w)).length-(S.days[dkey()]?.nw||0),ts:Date.now()};save();syncNow();renderSet();renderGoal()}
+$('sPlan').onchange=e=>{if(e.target.checked)setPlan(S.set.plan?.m||12);else{S.set.plan={...(S.set.plan||{}),on:false,ts:Date.now()};save();syncNow();renderSet();renderGoal()}};
 $('sPlanM').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setPlan(+b.dataset.m)};
 $('bExp').onclick=()=>{const t=JSON.stringify(S);$('exp').value=t;$('exp').select();try{navigator.clipboard.writeText(t).then(()=>$('impMsg').textContent='Skopiowano do schowka.',()=>$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.')}catch(e){$('impMsg').textContent='Zaznaczone — skopiuj ręcznie.'}};
 $('bImp').onclick=()=>{try{const o=JSON.parse($('exp').value);if(o.v!==1||!(o.w||o.voc))throw 0;const keepSet=S.set;merge(o);S.set={...S.set,sync:keepSet.sync,syncAt:keepSet.syncAt,syncErr:keepSet.syncErr};save();$('impMsg').style.color='';$('impMsg').textContent=`Wczytano postępy (${Object.keys(S.voc).length} słów w nauce).`;renderSet()}catch(e){$('impMsg').style.color='var(--bad)';$('impMsg').textContent='To nie wygląda na kopię z tej aplikacji.'}};
