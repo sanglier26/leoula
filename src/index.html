@@ -190,6 +190,8 @@ footer a:hover{color:var(--ink)}
 .fb .yours{margin-top:8px;font-size:15px;color:var(--mut)}.fb .yours s{color:var(--bad)}
 .fb .note2{display:inline-block;margin-top:8px;font-size:14px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,#f0a500 20%,transparent);color:light-dark(#7a5000,#ffcf66)}
 .fb .ovr{margin-top:10px;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px;color:var(--mut);min-height:40px}
+.hint{margin-top:6px;font-size:15px;color:var(--mut)}.hint b{color:var(--ink);font-size:18px}.hint span{display:block;font-size:12.5px;margin-top:2px}
+.compact .hint{margin-top:2px;font-size:14px}.compact .hint span{display:none}
 .step{margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}.step.ok{color:var(--ok)}.step.bad{color:var(--bad)}.step .dots{letter-spacing:2px;margin-right:4px;color:var(--ok)}.step.bad .dots{color:var(--bad)}
 .compact .step{margin-top:4px;font-size:13px}
 .prog2{margin:14px auto 4px;max-width:420px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}.prog2 h3{margin:0 0 6px;font-size:15px}.prog2 div{margin:3px 0;font-size:15px}.prog2 .er{margin-top:8px;color:var(--mut);font-size:14px}
@@ -542,6 +544,13 @@ function checkPL(inp,e){
   if(d.length>=5&&V.some(v=>lev(deacc(v),d)<=1))return{ok:true,note:'Literówka — poprawnie: '+V.find(v=>lev(deacc(v),d)<=1)};
   return{ok:false};
 }
+/* podpowiedź przy PL → FR, gdy to samo polskie znaczenie ma też inne słowo: pierwsza litera i liczba liter */
+function plHint(e){
+  const others=new Set();for(const v of plVariants(e.t))for(const x of PLIDX.get(deacc(v))||[])if(x!==e)others.add(x);
+  if(!others.size)return '';
+  const n=e.w.replace(/[^a-zàâäçéèêëîïôöùûüÿœæ]/gi,'').length;
+  return `<div class="hint">to słowo na <b>${hl(e.w[0])}…</b> · ${n} ${plf(n,'litera','litery','liter')}<span> (znaczenie ma też: ${[...others].slice(0,3).map(x=>esc(x.w[0])+'…').join(', ')})</span></div>`;
+}
 function checkFR(inp,e){
   let n=norm(inp);if(!n)return{ok:false};
   let art=null,m;
@@ -575,6 +584,8 @@ function initData(raw){
 W=raw.map(([w,g,t,c,p,r,po])=>({w,g,t,c,p,r,po:!!po}));
 BY=Object.fromEntries(W.map(e=>[e.w,e]));
 PLIDX=new Map();FRIDX=new Map();
+/* znaczenia polskie wspólne dla kilku słów francuskich (np. rodzaj → la sorte, le genre) */
+for(const e of W)for(const v of new Set(plVariants(e.t).filter(v=>!/\(/.test(v)).map(deacc))){if(!PLIDX.has(v))PLIDX.set(v,[]);PLIDX.get(v).push(e)}
 for(const e of W){
   for(const f of e.po?[e.w]:[e.w,e.p]){const k=deacc(f);if(!FRIDX.has(k))FRIDX.set(k,[]);if(!FRIDX.get(k).includes(e))FRIDX.get(k).push(e)}
 }
@@ -882,6 +893,7 @@ function next(){
     const fr=cur.k==='a';
     $('wPl').innerHTML=`<span class="dir">${fr?'FR → PL':'PL → FR'}</span>${cur.retry?' · ↻':''}`;
     $('word').innerHTML=fr?hl(frForm(e)):esc(e.t);
+    if(!fr)$('fb').innerHTML=plHint(e);
     const a=$('ans');a.value='';a.classList.remove('done');a.lang=fr?'pl':'fr';
     a.placeholder=fr?'po polsku…':'po francusku, z rodzajnikiem…';
     $('accBar').innerHTML=fr?'':ACC.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');
