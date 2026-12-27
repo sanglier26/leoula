@@ -464,7 +464,7 @@ let W=[],BY={},PLIDX=new Map(),FRIDX=new Map(),SENT={};
 const CATS={L:'Ludzie',C:'Ciało i zdrowie',D:'Dom i przedmioty',J:'Jedzenie i picie',M:'Miasto i miejsca',P:'Przyroda i zwierzęta',T:'Czas',W:'Praca i szkoła',U:'Uczucia i umysł',R:'Podróże i transport',S:'Społeczeństwo',O:'Ubrania',K:'Kultura i rozrywka',A:'Pojęcia ogólne'};
 const TOPS=[100,250,500,1000,1500,2000,2500,3000,99999];
 const DAY=864e5, IV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY];
-const VIV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY,90*DAY], VMAX=6, VMAST=3;
+const VIV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY,90*DAY,180*DAY,365*DAY], VMAX=8, VMAST=3;
 /*FSRS-START*/
 /* FSRS-6 (wzory i domyślne parametry jak w ts-fsrs 5.4): s = stabilność (dni do spadku szansy przypomnienia do 90%), d = trudność 1–10 */
 const FW=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
@@ -486,7 +486,7 @@ function fNext(st,t,g){
 }
 /* pudełko zgodne z dotychczasową logiką (znane = b ≥ 3 ⇔ s ≥ 7 dni) i odwrotnie przy migracji */
 const bFromS=s=>s<1.5?0:s<3.5?1:s<7?2:s<16?3:s<40?4:s<90?5:6;
-const S_OF_B=[0.5,1.5,3.5,7,16,40,90];
+const S_OF_B=[0.5,1.5,3.5,7,16,40,90,180,365];
 /*FSRS-END*/
 const H_ASP=new Set(['haine','hasard','honte','héros','hauteur','hâte','hall','hanche','hache','haie']);
 const ACC=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë','œ'];
@@ -517,7 +517,7 @@ const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];r
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,algo:'fsrs',ret:.9,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,algo:'fsrs',ret:.93,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -1152,7 +1152,7 @@ function plCheck(idk){
   if(ok)autoNext(1500);
 }
 /* migracja do FSRS: stabilność z dotychczasowego pudełka, trudność średnia */
-function ensureF(d){if(d.s==null&&(d.b>0||(d.c+d.x)>0)){d.s=S_OF_B[d.b]||0.5;d.df=5;d.r=d.r||d.t}}
+function ensureF(d,lt){if(d.s==null&&(d.b>0||(d.c+d.x)>0)){d.s=S_OF_B[d.b]||0.5;d.df=5;d.r=d.r||lt||d.t}}
 const elDays=(a,b)=>Math.max(0,dnum(dkey(new Date(b)))-dnum(dkey(new Date(a))));
 function vScore(item,ok,soft,g){
   if(sess.extra){const d=vs(item.e.w)[item.k],ins=ok?null:{k:item.k,e:item.e,retry:true};if(ins)sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);sessCount(ok,item.e.w,item.k);return{prev:{...d},ins,k:item.k,e:item.e,wasRetry:!!item.retry,moved:false,d,soft:!!soft,extra:true}}
@@ -1162,7 +1162,7 @@ function vScore(item,ok,soft,g){
   if(soft){d.d=t;ins={k:item.k,e,retry:true,soft:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);trackStep(e.w,item.k,prev.b,d.b,VMAST,true);logDay(false);sessCount(false,e.w,item.k);save();return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:false,d,soft:true}}
   if(S.set.algo!=='classic'){
     /* FSRS: ocena 1 nie pamiętam, 2 trudne (z poprawką), 3 dobre, 4 łatwe (szybko); dobra odpowiedź przed terminem nic nie zmienia */
-    ensureF(d);const el=elDays(d.r||d.t,t),ret=S.set.ret||.9;let st=null,gr=0;
+    ensureF(d,prev.t);const el=elDays(d.r||prev.t,t),ret=S.set.ret||.9;let st=null,gr=0;
     if(ok&&item.soft){d.c++;d.d=t+DAY}
     else if(ok){d.c++;
       if(item.retry){gr=3;st=fNext({s:d.s||0.5,d:d.df||5},0,3)}
@@ -1406,7 +1406,7 @@ function renderSet(){
   updLayout();
   seg('sSpeed','speed',SPEEDS);
   seg('sLay','layout',[['std','Standardowy'],['compact','Kompaktowy (telefon)']]);
-  seg('sAlgo','algo',[['fsrs','FSRS (zalecany)'],['classic','Klasyczny (pudełka)']]);seg('sRet','ret',[[.9,'90%'],[.93,'93%'],[.95,'95%']]);$('retRow').classList.toggle('hide',S.set.algo==='classic');
+  seg('sAlgo','algo',[['fsrs','FSRS (zalecany)'],['classic','Klasyczny (1–3–7–16–40–90–180–365 dni)']]);seg('sRet','ret',[[.9,'90%'],[.93,'93%'],[.95,'95%']]);$('retRow').classList.toggle('hide',S.set.algo==='classic');
   seg('sNpd','npd',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']]);
   $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
   {const p=pool(),kn=p.filter(e=>vMast(e.w)).length,ln=p.filter(e=>vs(e.w)).length-kn;$('poolNote').textContent=`W kampanii: ${p.length} słów · znane ${kn} · w nauce ${ln}`}
