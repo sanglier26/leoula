@@ -20,6 +20,8 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **złe akcenty nie zaliczają** odpowiedzi PL → FR, ale nie cofają poziomu: słowo wraca w tej samej sesji, a po poprawie następny termin jest jutro (bez awansu); nie trafia do Moich błędów
 - **Le ou la:** pod kafelkiem wybór długości — 50, 100, 200 słów albo 30 s, 60 s, 120 s (na czas, z rekordem dla każdej długości)
 - **głos:** automatycznie wybierany najlepszy dostępny francuski głos (Natural/Neural/Online/Google), w Ustawieniach wybór głosu, przycisk Posłuchaj i tempo mowy
+- **Kampania i trening (od 4.0.0):** kampania = zakres z Ustawień (wszystkie słowa albo Top N) + plan, sesja dnia, Moje błędy i paski Dziś/Całość; Trening = FR → PL, PL → FR, Le ou la, Liczba mnoga i Kategorie. Każda kategoria ma własny pasek (znane / w nauce / razem) i przyciski Powtórki, +10 nowych, Przećwicz 20. Nowe słowa z treningu kategorii nie liczą się do dziennej porcji kampanii ani do paska Dziś (wiedza o słowie jest wspólna, więc w Całości są widoczne)
+- **tryb ekspresowy:** po dobrej odpowiedzi przez chwilę widać poprawną formę
 - **Sesja dnia** w dwóch wariantach z tej samej puli na dziś: **Powtórki** (wszystkie powtórki z terminem dzisiaj) albo **+ nowe** (te same powtórki i dzisiejsze nowe słowa); pod kafelkami wybór części dnia: ¼, ⅓, ½ albo całość (liczona od całej dziennej puli, więc 4 × ¼ = cały dzień); pasek Dziś pokazuje osobno powtórki i nowe
 - **Moje błędy:** Na dziś (te z terminem dzisiaj), Na dziś + 10 (dodatkowe ćwiczenie, bez zmiany terminów) albo Wszystkie
 - **Poćwicz więcej:** kolejna porcja nowych słów ponad dzienny limit

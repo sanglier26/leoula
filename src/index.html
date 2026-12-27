@@ -95,6 +95,14 @@ footer a:hover{color:var(--ink)}
 .errbox .eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.errbox strong{font-size:18px;color:color-mix(in srgb,#cc3340 85%,var(--ink))}.errbox .eh span{font-size:14px;color:var(--mut)}
 .errbox .chip{border-color:color-mix(in srgb,#cc3340 55%,transparent)}.errbox .chip.pri{background:#cc3340;color:#fff;border-color:#cc3340}
 .errbox.off{opacity:.55}
+.sec small{font-size:12.5px;font-weight:500;color:var(--mut);margin-left:6px}
+.cats{display:grid;gap:8px}
+.cat{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 14px}
+.cat .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;cursor:pointer}
+.cat .ch b{font-size:16px}.cat .ch b::after{content:' ▸';color:var(--mut);font-size:12px}.cat.open .ch b::after{content:' ▾'}
+.cat .ch span{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cat .cb{position:relative;height:7px;border-radius:7px;background:var(--line);margin-top:7px;overflow:hidden}.cat .cb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.cat .cbtn{display:none;flex-wrap:wrap;gap:8px;margin-top:10px}.cat.open .cbtn{display:flex}.cat .cbtn .chip{min-height:38px;font-weight:600}
 .mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
@@ -118,22 +126,24 @@ footer a:hover{color:var(--ink)}
     <div><b id="tNew">0</b><span id="tNewL">nowych dziś</span></div>
     <div><b id="tMast">0</b><span id="tMastL">znanych słów</span></div>
   </div>
-  <h3 class="sec">Słówka</h3>
+  <h3 class="sec">Kampania <small id="campScope"></small></h3>
   <div class="modes">
     <button class="mode main half" data-mode="vrev" id="btnRev"><em>Sesja dnia</em><strong>Powtórki</strong><span id="vrevInfo"></span></button>
     <button class="mode main half" data-mode="vday"><em>Sesja dnia</em><strong>+ nowe</strong><span id="vdayInfo"></span></button>
     <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
     <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
+  </div>
+  <h3 class="sec">Trening <small>nie zmienia planu ani paska Dziś</small></h3>
+  <div class="modes">
     <button class="mode" data-mode="va" id="btnVa"><strong>FR → PL</strong><span id="vaInfo"></span></button>
     <button class="mode" data-mode="vp" id="btnVp"><strong>PL → FR</strong><span id="vpInfo"></span></button>
-  </div>
-  <h3 class="sec">Rodzaj</h3>
-  <div class="modes">
     <button class="mode" data-mode="g" id="btnG"><strong>Le ou la ?</strong><span id="gInfo"></span></button>
     <button class="mode" data-mode="plural" id="btnPl"><strong>Liczba mnoga</strong><span id="plInfo"></span></button>
     <div class="part"><span>Le ou la:</span><div class="chips" id="gLenChips"></div></div>
   </div>
+  <h3 class="sec">Kategorie</h3>
+  <div class="cats" id="catList"></div>
   <div class="pick">
     <h3>Jak ćwiczyć</h3>
     <div class="quick">
@@ -142,11 +152,6 @@ footer a:hover{color:var(--ink)}
       <button class="chip" id="hTr"></button>
       <button class="chip" id="hLay"></button>
     </div>
-    <h3 style="margin-top:16px">Zakres słów</h3>
-    <div class="chips" id="topChips"></div>
-    <h3 style="margin-top:16px">Kategorie</h3>
-    <div class="chips" id="catChips"></div>
-    <div class="note" id="poolNote"></div>
   </div>
 </section>
 
@@ -383,7 +388,8 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   <div class="opt"><label class="t">Tryb odpowiedzi</label><div class="seg" id="sSpeed"></div></div>
   <div class="opt"><label class="t">Układ ekranu</label><div class="seg" id="sLay"></div></div>
   <div class="opt"><label class="tog">Po dobrej odpowiedzi automatycznie dalej<input type="checkbox" id="sAuto"></label></div>
-  <h3>Plan nauki</h3>
+  <h3>Kampania</h3>
+  <div class="opt"><label class="t">Zakres kampanii (sesja dnia, plan, paski, Moje błędy, FR → PL, PL → FR, Le ou la)</label><div class="chips" id="topChips"></div><div class="note" id="poolNote"></div></div>
   <div class="opt"><label class="tog">Trzymaj się planu<input type="checkbox" id="sPlan"></label></div>
   <div class="opt" id="planRow"><label class="t">Opanować wszystkie słowa z puli w ciągu</label><div class="seg" id="sPlanM"></div><div class="note" id="planNote"></div></div>
   <h3>Słówka</h3>
@@ -489,7 +495,7 @@ function mergeP(A,B){
   A=A||{};B=B||{};const out={voc:{},w:{},days:{},best:{}},ks=o=>Object.keys(o||{});
   for(const k of new Set([...ks(A.voc),...ks(B.voc)])){const a=A.voc?.[k],b=B.voc?.[k];if(!a||!b){out.voc[k]=a||b;continue}const m={a:newerRec(a.a,b.a),p:newerRec(a.p,b.p),i:Math.min(a.i||b.i||0,b.i||a.i||0)};if(a.k||b.k)m.k=1;out.voc[k]=m}
   for(const k of new Set([...ks(A.w),...ks(B.w)])){const a=A.w?.[k],b=B.w?.[k];out.w[k]=!a?b:!b?a:((a.l||0)>=(b.l||0)?a:b)}
-  for(const k of new Set([...ks(A.days),...ks(B.days)])){const a=A.days?.[k]||{},b=B.days?.[k]||{};out.days[k]={n:Math.max(a.n||0,b.n||0),ok:Math.max(a.ok||0,b.ok||0),nw:Math.max(a.nw||0,b.nw||0)}}
+  for(const k of new Set([...ks(A.days),...ks(B.days)])){const a=A.days?.[k]||{},b=B.days?.[k]||{};out.days[k]={...b,...a,n:Math.max(a.n||0,b.n||0),ok:Math.max(a.ok||0,b.ok||0),nw:Math.max(a.nw||0,b.nw||0)}}
   for(const k of new Set([...ks(A.best),...ks(B.best)]))out.best[k]=Math.max(A.best?.[k]||0,B.best?.[k]||0);
   return out;
 }
@@ -615,7 +621,9 @@ const vs=w=>S.voc[w];
 const vMast=w=>{const s=vs(w);return!!s&&(!!s.k||(s.a.b>=VMAST&&s.p.b>=VMAST))};
 const vLevel=w=>!vs(w)?0:vMast(w)?2:1;
 const gs=w=>S.w[w];
-function pool(){const c=S.set.cats;return W.filter(e=>e.r<=S.set.top&&(!c.length||c.includes(e.c)))}
+/* kampania: zakres Top N (bez kategorii — kategorie to osobny trening) */
+function pool(){return W.filter(e=>e.r<=S.set.top)}
+const trainWords=()=>new Set(S.days[dkey()]?.tw||[]);
 /* Le ou la: słowa, które choć raz były w sesji (sesja dnia / poćwicz więcej); liczba mnoga: tylko opanowane */
 const gpool=p=>(p||pool()).filter(e=>vs(e.w));
 const mpool=p=>(p||pool()).filter(e=>vMast(e.w));
@@ -653,8 +661,9 @@ function renderGoal(){
   if(!W||!W.length)return;
   const p=pool(),t0=new Date(now());t0.setHours(0,0,0,0);const T0=+t0;
   let done=S.days[dkey()]?.nw||0,known=0,lrn=0;
-  for(const e of p){const v=vs(e.w);if(!v)continue;lrn++;if(vMast(e.w))known++;for(const k of['a','p']){const d=v[k];if(d&&d.t>=T0&&(d.c+d.x)>0)done++}}
-  const fresh=p.length-lrn,rem=vDue(p).length+3*Math.min(newLeft(),fresh),tot=done+rem,pct=tot?Math.round(100*done/tot):100;
+  const tw=trainWords();
+  for(const e of p){const v=vs(e.w);if(!v)continue;lrn++;if(vMast(e.w))known++;if(tw.has(e.w))continue;for(const k of['a','p']){const d=v[k];if(d&&d.t>=T0&&(d.c+d.x)>0)done++}}
+  const fresh=p.length-lrn,rem=vDue(p).filter(x=>!tw.has(x.e.w)).length+3*Math.min(newLeft(),fresh),tot=done+rem,pct=tot?Math.round(100*done/tot):100;
   const D=dayPlan(p),nw=S.days[dkey()]?.nw||0;let rDone=0;for(const e of p){const v=vs(e.w);if(!v||v.i>=T0)continue;for(const k of['a','p'])if(v[k].t>=T0&&(v[k].c+v[k].x)>0)rDone++}
   const rTot=rDone+D.rRem,nTot=nw+D.nRem;
   $('gToday').style.width=pct+'%';$('mToday').style.width=pct+'%';$('mTodayT').textContent=rem?`${rDone}/${rTot} · ${nw}/${nTot}`:'✓';
@@ -709,7 +718,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.
 const PARTS=[[.25,'¼'],[1/3,'⅓'],[.5,'½'],[1,'Całość']];
 function dayPlan(p){
   p=p||pool();const T0=dayEnd()-DAY,due=vDue(p);
-  const rev=[],left=[];for(const x of due)(vs(x.e.w).i>=T0?left:rev).push(x);
+  const rev=[],left=[],tw=trainWords();for(const x of due){if(vs(x.e.w).i>=T0){if(!tw.has(x.e.w))left.push(x)}else rev.push(x)}
   let revDone=0;for(const e of p){const v=vs(e.w);if(!v||v.i>=T0)continue;for(const k of['a','p']){const d=v[k];if(d.t>=T0&&(d.c+d.x)>0)revDone++}}
   const fresh=p.filter(e=>!vs(e.w)).length,nTot=npdEff(),nRem=Math.min(newLeft(),fresh);
   const f=S.set.part||1,rTot=revDone+rev.length;
@@ -750,9 +759,8 @@ function renderHome(){
   $('gLenChips').innerHTML=GLENS.map(([v,l])=>`<button class="chip" data-gl="${v}" aria-pressed="${String(S.set.gLen)===String(v)}">${l}</button>`).join('');
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
   $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
-  $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
-  $('catChips').innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.set.cats.includes(k)}">${v}</button>`).join('');
-  $('poolNote').textContent=`W puli: ${p.length} słów · w nauce ${learning - known} · znane ${known}`;
+  $('campScope').textContent=S.set.top===99999?`wszystkie słowa (${p.length})`:`Top ${S.set.top}`;
+  renderCats();
   drawQuick();
   renderHd();
 }
@@ -788,8 +796,16 @@ function toggleTr(){S.set.tr=!S.set.tr;save();drawQuick();if(cur)drawTr()}
 function drawTr(){const g=cur&&cur.k==='g';$('wTr').textContent=S.set.tr&&g?cur.e.t:'';$('fb').classList.toggle('showtr',S.set.tr&&g)}
 $('hTr').onclick=toggleTr;$('pTr').onclick=toggleTr;
 $('hSpeed').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.set.speed=b.dataset.v;save();drawQuick()};
-$('topChips').onclick=e=>{const b=e.target.closest('[data-top]');if(!b)return;S.set.top=+b.dataset.top;save();renderHome()};
-$('catChips').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;const k=b.dataset.cat,c=S.set.cats;S.set.cats=c.includes(k)?c.filter(x=>x!==k):[...c,k];save();renderHome()};
+$('topChips').onclick=e=>{const b=e.target.closest('[data-top]');if(!b)return;S.set.top=+b.dataset.top;save();renderSet();renderGoal()};
+/* kategorie: własne paski i trening; nowe słowa z treningu nie liczą się do dziennej porcji kampanii */
+let trainOpt={c:'',k:'rev'},catOpen=new Set();const TRN=10,TMIX=20;
+function catInfo(k){const ws=W.filter(e=>e.c===k);let m=0,l=0;for(const e of ws){const v=vs(e.w);if(!v)continue;if(vMast(e.w))m++;else l++}return{ws,m,l,n:ws.length,due:vDue(ws).length,fresh:ws.length-m-l}}
+function renderCats(){
+  $('catList').innerHTML=Object.entries(CATS).map(([k,v])=>{const c=catInfo(k);return `<div class="cat${catOpen.has(k)?' open':''}" data-cat="${k}"><div class="ch"><b>${esc(v)}</b><span><i class="dot k"></i>${c.m} <i class="dot l"></i>${c.l} / ${c.n}</span></div><div class="cb"><i style="width:${100*(c.m+c.l)/c.n}%;background:#f2c94c"></i><i style="width:${100*c.m/c.n}%;background:var(--ok)"></i></div><div class="cbtn"><button class="chip" data-tk="rev"${c.due?'':' disabled'}>Powtórki (${c.due})</button><button class="chip" data-tk="new"${c.fresh?'':' disabled'}>+${Math.min(TRN,c.fresh)} nowych</button><button class="chip" data-tk="mix"${c.m+c.l?'':' disabled'}>Przećwicz ${Math.min(TMIX,2*(c.m+c.l))}</button></div></div>`}).join('');
+}
+$('catList').onclick=e=>{const c=e.target.closest('.cat');if(!c)return;const b=e.target.closest('[data-tk]');
+  if(b){if(b.disabled)return;trainOpt={c:c.dataset.cat,k:b.dataset.tk};startS('tcat');return}
+  if(e.target.closest('.ch')){const k=c.dataset.cat;catOpen.has(k)?catOpen.delete(k):catOpen.add(k);c.classList.toggle('open')}};
 let starting=false;
 async function startS(mode,list){
   if(starting)return;starting=true;
@@ -851,9 +867,16 @@ function start(mode,list){
       while(base.length<L&&gp.length){const nx=shuffle(gp);if(gp.length>1&&nx[0]===base[base.length-1])nx.push(nx.shift());base=base.concat(nx)}
       Q=base.slice(0,L).map(e=>gItem(e,mode))}
   }
+  else if(mode==='tcat'){
+    const ws=W.filter(e=>e.c===trainOpt.c);
+    if(trainOpt.k==='rev')Q=shuffle(vDue(ws).map(({k,e})=>({k,e})));
+    else if(trainOpt.k==='new')Q=weave([],freshList(ws).slice(0,TRN));
+    else{const du=shuffle(vDue(ws).map(({k,e})=>({k,e}))),dk=new Set(du.map(x=>x.e.w+x.k));const lr=[];for(const e of ws)if(vs(e.w))for(const k of['a','p'])if(!dk.has(e.w+k))lr.push({k,e});Q=[...du,...shuffle(lr)].slice(0,TMIX)}
+  }
   else if(mode==='plural')Q=shuffle(mpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
   if(!Q.length)return;
   sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false,st:new Map(),err0:errItems(p).length};
+  sess.train=mode==='tcat';sess.cat=mode==='tcat'?trainOpt.c:'';
   if(mode==='g'&&!list&&gSecs(S.set.gLen)){sess.timed=sess.left=gSecs(S.set.gLen);clearInterval(clock);clock=setInterval(()=>{sess.left--;updBar();if(sess.left<=0){clearInterval(clock);finish()}},1000)}
   for(const id of['home','sum'])$(id).classList.add('hide');$('play').classList.remove('hide');
   $('tM').querySelector('b').textContent=S.set.tiles==='un'?'UN':'LE';
@@ -1018,7 +1041,7 @@ function check(idk){
   const fast=S.set.speed==='fast';
   speak(frForm(e));
   updBar();
-  if(res.ok&&fast&&!res.note){timer=setTimeout(next,450);return}
+  if(res.ok&&fast&&!res.note){$('fb').innerHTML=`<div class="verdict ok">Dobrze!</div>${fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div>`}`;fitWord();timer=setTimeout(next,1300);return}
   const verdict=res.soft?'Prawie — popraw akcenty':res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
   const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}${res.soft?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}`;
   const sl=res.soft?`<div class="step warn"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Nie zaliczone, poziom bez zmian · wróci za chwilę</div>`:cur.soft&&res.ok?`<div class="step"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Akcenty poprawione · kolejny krok jutro</div>`:stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
@@ -1047,7 +1070,7 @@ function introDone(known){
   const e=cur.e,t=now();
   if(!vs(e.w)){
     S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},i:t,k:1}:{a:{b:0,d:t,c:0,x:0,t},p:{b:0,d:t,c:0,x:0,t},i:t};
-    day().nw++;
+    if(sess.train){const D=day();D.nwt=(D.nwt||0)+1;(D.tw||(D.tw=[])).push(e.w)}else day().nw++;
   }
   if(known){const before=sess.Q.length;sess.Q=sess.Q.filter(x=>!(x.e===e&&(x.k==='a'||x.k==='p')));sess.total-=before-sess.Q.length}
   sess.first++;save();renderGoal();next();
@@ -1097,7 +1120,7 @@ function finish(){
   const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),D=dayPlan(p0),revN=D.rp+D.left.length,dayN=revN+3*D.np,partL=(S.set.part||1)<1;
-  const againMode=sess.mode==='vrev'?(revN?'vrev':null):vocMode?(dayN?'vday':(D.fresh?'vmore':null)):sess.mode;
+  const againMode=sess.mode==='tcat'?(W.some(e=>e.c===sess.cat)?'tcat':null):sess.mode==='vrev'?(revN?'vrev':null):vocMode?(dayN?'vday':(D.fresh?'vmore':null)):sess.mode;
   const mN=Math.min(npdEff(),D.fresh),mC=3*mN;
   const nm=(n)=>partL&&(sess.mode==='vrev'?D.rRem>D.rp:(D.rRem>D.rp||D.nRem>D.np))?'Następna część':'Reszta na dziś';
   const againLabel=againMode==='vrev'?`${nm()} (${revN} ${powt(revN)})`:againMode==='vday'?`${nm()} (${dayN} ${kart(dayN)})`:againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'?(errItems(p0).some(x=>x.due)?'Jeszcze raz':'Przećwicz dodatkowo (bez zmiany terminów)'):'Jeszcze raz';
@@ -1214,6 +1237,8 @@ function renderSet(){
   seg('sSpeed','speed',SPEEDS);
   seg('sLay','layout',[['std','Standardowy'],['compact','Kompaktowy (telefon)']]);
   seg('sNpd','npd',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']]);
+  $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
+  {const p=pool(),kn=p.filter(e=>vMast(e.w)).length,ln=p.filter(e=>vs(e.w)).length-kn;$('poolNote').textContent=`W kampanii: ${p.length} słów · znane ${kn} · w nauce ${ln}`}
   const PL=S.set.plan||{};$('sPlan').checked=!!PL.on;
   $('sPlanM').innerHTML=[6,12,18,24].map(m=>`<button class="chip" data-m="${m}" aria-pressed="${PL.m===m}">${m} mies.</button>`).join('');
   $('planRow').classList.toggle('hide',!PL.on);$('npdRow').classList.toggle('hide',!!PL.on);
