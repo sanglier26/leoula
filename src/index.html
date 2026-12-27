@@ -44,8 +44,9 @@ header{background:var(--top);color:#fff;position:sticky;top:0;z-index:5;padding-
 .gp{margin-top:3px;color:#9fb0d4}.gp:empty{display:none}
 .gp .ahead{color:#4cd08a;font-weight:700}.gp .behind{color:#ffb35c;font-weight:700}
 nav{max-width:760px;margin:auto;display:flex;gap:2px;padding:6px 8px 0;overflow-x:auto}
-nav button{background:none;border:0;padding:10px 14px 12px;font-weight:600;font-size:15px;color:#c9d3ea;border-bottom:3px solid transparent;flex:none}
+nav button{background:none;border:0;padding:10px 9px 12px;font-weight:600;font-size:14.5px;color:#c9d3ea;border-bottom:3px solid transparent;flex:none}
 nav button[aria-selected=true]{color:#fff;border-color:var(--acc)}
+@media (max-width:400px){nav{gap:0;padding:6px 4px 0}nav button{padding:10px 7px 12px;font-size:13.5px}}
 main{max-width:760px;margin:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(60px + max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))) max(16px,env(safe-area-inset-left,0px))}
 footer{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:34px;font-size:14px}
 footer a{color:var(--mut);display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none}
@@ -57,8 +58,9 @@ footer a:hover{color:var(--ink)}
   <div class="hd"><div class="logo"><b>Le</b> ou <i>la</i> ?</div><div class="streak" id="hdStreak"></div><div class="streak" id="hdSync" style="margin-left:0"></div></div>
   <nav role="tablist">
     <button role="tab" data-tab="play" aria-selected="true">Ćwicz</button>
-    <button role="tab" data-tab="stats">Statystyki</button>
+    <button role="tab" data-tab="learn">Nauka</button>
     <button role="tab" data-tab="dict">Słownik</button>
+    <button role="tab" data-tab="stats">Statystyki</button>
     <button role="tab" data-tab="set">Ustawienia</button>
   </nav>
   <div class="goal" id="goal">
@@ -350,6 +352,9 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
 .badge{font-size:12px;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .b0{background:var(--line);color:var(--mut)}.b1{background:color-mix(in srgb,#f0a500 22%,transparent);color:light-dark(#8a5a00,#ffcf66)}.b2{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
 .more{display:block;margin:12px auto 0;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.lead{color:var(--mut);font-size:14.5px;margin:-6px 0 14px;line-height:1.4}
+.lbtn{margin-top:14px}
+.plrules{display:grid;gap:10px}.plr2{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}.plr2 h4{margin:0 0 4px;font-size:16px}.plr2 h4 em{font-style:normal;font-weight:500;color:var(--mut);font-size:13px;margin-left:6px}.plr2 .ex{font-size:15px;line-height:1.6}.plr2 .ex .it{display:inline-block;white-space:nowrap;margin-right:16px}.lsub{margin:2px 0 16px}.lsub .chip{font-weight:700}.plr2 .nt{font-size:13.5px;color:var(--mut);margin-top:4px}
 .rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .rg h3{margin:0 0 8px;font-size:16px}
 .rl{display:grid;gap:6px}
@@ -369,8 +374,21 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   </div>
   <div class="dl" id="dlist"></div>
   <button class="more hide" id="dmore">Pokaż więcej</button>
-  <h2 style="margin-top:34px">Końcówki</h2>
+</section>
+<section id="learn" class="dc hide">
+  <div class="chips lsub" id="lSub"><button class="chip" data-ls="g" aria-pressed="true">Rodzaj po końcówce</button><button class="chip" data-ls="pl" aria-pressed="false">Liczba mnoga</button></div>
+  <div id="lsG">
+  <h2>Rodzaj po końcówce</h2>
+  <p class="lead">Końcówka słowa często zdradza rodzaj. Procent = ile słów z tą końcówką w bazie ma ten rodzaj; obok najczęstszy przykład.</p>
   <div class="rg" id="rules"></div>
+  <button class="btn lbtn" id="lG">Ćwicz: Le ou la ?</button>
+  </div>
+  <div id="lsP" class="hide">
+  <h2>Liczba mnoga</h2>
+  <p class="lead">Rodzajnik w liczbie mnogiej jest jeden dla obu rodzajów: <b>les</b> (określony) i <b>des</b> (nieokreślony). Liczby w nawiasach — ile słów z bazy tworzy tak liczbę mnogą.</p>
+  <div class="plrules" id="plRules"></div>
+  <button class="btn lbtn" id="lPl">Ćwicz: Liczba mnoga</button>
+  </div>
 </section>
 
 <style>
@@ -708,9 +726,9 @@ let tab='play';
 function show(t){
   tab=t;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  for(const id of['home','play','sum','stats','dict','set'])$(id).classList.add('hide');
+  for(const id of['home','play','sum','stats','dict','learn','set'])$(id).classList.add('hide');
   if(t==='play'){ $(sess?(sess.ended?'sum':'play'):'home').classList.remove('hide'); if(!sess)renderHome(); }
-  else{$(t).classList.remove('hide');({stats:renderStats,dict:renderDict,set:renderSet})[t]()}
+  else{$(t).classList.remove('hide');({stats:renderStats,dict:renderDict,learn:renderLearn,set:renderSet})[t]()}
   updLayout();
   window.scrollTo(0,0);
 }
@@ -1243,9 +1261,23 @@ function renderStats(){
 
 /* słownik */
 let dShown=150;
-function renderDict(){
+function renderLearn(){
   const grp=g=>RULES.filter(r=>r.g===g).sort((a,b)=>b.share-a.share||b.n-a.n).map(r=>`<div class="${g}"><b>-${esc(r.e)}</b><span class="ex1">${esc(arts(r.top).sing)}</span><em>${Math.round(r.share*100)}%</em>${r.ex.length?`<span class="x">wyjątki: ${r.ex.slice(0,5).map(esc).join(', ')}</span>`:''}</div>`).join('');
   $('rules').innerHTML=`<div><h3 class="m">Męskie</h3><div class="rl">${grp('m')}</div></div><div><h3 class="f">Żeńskie</h3><div class="rl">${grp('f')}</div></div>`;
+  /* liczba mnoga: reguły z przykładami z bazy (najczęstsze słowa) */
+  const G={},order=['zwykle + s','bez zmian — słowo kończy się na -s, -x lub -z','-eau, -au, -eu → + x','-al → -aux','wyjątek: -ail → -aux','wyjątek: -ou → -oux (bijou, caillou, chou, genou, hibou, joujou, pou)','forma nieregularna'];
+  for(const e of [...W].sort((a,b)=>a.r-b.r)){if(e.po||e.p===e.w&&!/[sxz]$/.test(e.w))continue;const r=plRule(e);(G[r]||(G[r]=[])).push(e)}
+  const T={'zwykle + s':['Zwykle + s','Najczęstszy przypadek; -s się nie wymawia.'],
+    'bez zmian — słowo kończy się na -s, -x lub -z':['-s, -x, -z: bez zmian',''],
+    '-eau, -au, -eu → + x':['-eau, -au, -eu → + x','Wyjątki z + s: le pneu → les pneus, le bleu → les bleus, le landau → les landaus.'],
+    '-al → -aux':['-al → -aux','Wyjątki z + s: le bal, le carnaval, le festival, le chacal, le récital → les bals…'],
+    'wyjątek: -ail → -aux':['-ail → -aux (tylko kilka słów)','Zwykle -ail + s (le détail → les détails), ale: bail, corail, émail, soupirail, travail, vantail, vitrail → -aux.'],
+    'wyjątek: -ou → -oux (bijou, caillou, chou, genou, hibou, joujou, pou)':['-ou → -oux (tylko 7 słów)','Zwykle -ou + s (le trou → les trous), ale: bijou, caillou, chou, genou, hibou, joujou, pou → + x.'],
+    'forma nieregularna':['Formy nieregularne','Do zapamiętania osobno.']};
+  $('plRules').innerHTML=order.filter(r=>G[r]).map(r=>{const L=G[r],t=T[r]||[r,''];return `<div class="plr2"><h4>${esc(t[0])}<em>(${L.length})</em></h4><div class="ex">${L.slice(0,r==='forma nieregularna'?8:5).map(e=>`<span class="it"><b class="${e.g}">${hl(arts(e).sing)}</b> → ${hl('les '+e.p)}</span>`).join('')}</div>${t[1]?`<div class="nt">${esc(t[1])}</div>`:''}</div>`}).join('');
+  $('lG').disabled=!gpool().length;$('lPl').disabled=!mpool().length;
+}
+function renderDict(){
   if($('fC').options.length<2)$('fC').insertAdjacentHTML('beforeend',Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join(''));
   dShown=150;drawDict();
 }
@@ -1264,6 +1296,8 @@ function drawDict(){
   $('dmore').classList.toggle('hide',L.length<=dShown);
   $('dmore').textContent=`Pokaż więcej (${L.length-dShown})`;
 }
+$('lSub').onclick=e=>{const b=e.target.closest('[data-ls]');if(!b)return;const pl=b.dataset.ls==='pl';$('lsG').classList.toggle('hide',pl);$('lsP').classList.toggle('hide',!pl);document.querySelectorAll('#lSub .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))};
+$('lG').onclick=()=>{show('play');startS('g')};$('lPl').onclick=()=>{show('play');startS('plural')};
 $('q').oninput=$('fG').onchange=$('fC').onchange=()=>{dShown=150;drawDict()};
 $('stChips').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;dStat=b.dataset.st;dShown=150;drawDict()};
 const openDict=st=>{dStat=st;$('q').value='';show('dict');window.scrollTo(0,0)};
