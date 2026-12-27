@@ -422,6 +422,8 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   <div class="opt"><label class="tog">Trzymaj się planu<input type="checkbox" id="sPlan"></label></div>
   <div class="opt" id="planRow"><label class="t">Opanować wszystkie słowa z puli w ciągu</label><div class="seg" id="sPlanM"></div><div class="note" id="planNote"></div></div>
   <h3>Słówka</h3>
+  <div class="opt"><label class="t">Algorytm powtórek</label><div class="seg" id="sAlgo"></div></div>
+  <div class="opt" id="retRow"><label class="t">Docelowe zapamiętanie (FSRS)</label><div class="seg" id="sRet"></div><div class="note">Wyżej = pewniej pamiętasz, ale więcej powtórek dziennie.</div></div>
   <div class="opt" id="npdRow"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
   <div class="opt"><label class="t">Długość ćwiczeń FR → PL, PL → FR, Liczba mnoga</label><div class="seg" id="sLen"></div></div>
@@ -463,6 +465,29 @@ const CATS={L:'Ludzie',C:'Ciało i zdrowie',D:'Dom i przedmioty',J:'Jedzenie i p
 const TOPS=[100,250,500,1000,1500,2000,2500,3000,99999];
 const DAY=864e5, IV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY];
 const VIV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY,90*DAY], VMAX=6, VMAST=3;
+/*FSRS-START*/
+/* FSRS-6 (wzory i domyślne parametry jak w ts-fsrs 5.4): s = stabilność (dni do spadku szansy przypomnienia do 90%), d = trudność 1–10 */
+const FW=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const FDEC=-FW[20],FFAC=Math.pow(0.9,1/FDEC)-1;
+const fR=(t,s)=>Math.pow(1+FFAC*t/s,FDEC);
+const fIvl=(s,ret)=>Math.min(3650,Math.max(1,Math.round(s*(Math.pow(ret,1/FDEC)-1)/FFAC)));
+const fD0raw=g=>FW[4]-Math.exp((g-1)*FW[5])+1,fD0=g=>Math.min(10,Math.max(1,fD0raw(g)));
+function fNext(st,t,g){
+  const w=FW;
+  if(!st||!st.s)return{s:Math.max(w[g-1],0.1),d:fD0(g)};
+  const s=st.s,d=st.d;let ns;
+  if(t===0){let k=Math.pow(s,-w[19])*Math.exp(w[17]*(g-3+w[18]));if(g>=2)k=Math.max(k,1);ns=s*k}
+  else{const r=fR(t,s);
+    if(g===1){const sf=w[11]*Math.pow(d,-w[12])*(Math.pow(s+1,w[13])-1)*Math.exp((1-r)*w[14]);ns=Math.min(Math.max(s/Math.exp(w[17]*w[18]),0.001),sf)}
+    else ns=s*(1+Math.exp(w[8])*(11-d)*Math.pow(s,-w[9])*(Math.exp((1-r)*w[10])-1)*(g===2?w[15]:1)*(g===4?w[16]:1))}
+  ns=Math.min(36500,Math.max(0.001,ns));
+  const nd=d+(-w[6]*(g-3))*(10-d)/9;
+  return{s:ns,d:Math.min(10,Math.max(1,w[7]*fD0raw(4)+(1-w[7])*nd))};
+}
+/* pudełko zgodne z dotychczasową logiką (znane = b ≥ 3 ⇔ s ≥ 7 dni) i odwrotnie przy migracji */
+const bFromS=s=>s<1.5?0:s<3.5?1:s<7?2:s<16?3:s<40?4:s<90?5:6;
+const S_OF_B=[0.5,1.5,3.5,7,16,40,90];
+/*FSRS-END*/
 const H_ASP=new Set(['haine','hasard','honte','héros','hauteur','hâte','hall','hanche','hache','haie']);
 const ACC=['é','è','ê','à','â','ç','î','ï','ô','û','ù','ë','œ'];
 const $=id=>document.getElementById(id);
@@ -492,7 +517,7 @@ const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];r
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,algo:'fsrs',ret:.9,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -967,7 +992,7 @@ function autoNext(ms){const b=$('next');b.classList.remove('hide','run');if(!S.s
 function next(){
   clearTimeout(timer);undo=null;$('next').classList.remove('run');
   if(sess.timed&&sess.Q.length<3)sess.Q.push(...shuffle(gpool()).map(e=>gItem(e,'g')));
-  cur=sess.Q.shift();
+  cur=sess.Q.shift();if(cur)cur.ts=now();
   if(!cur){finish();return}
   answered=false;
   const e=cur.e;
@@ -1126,13 +1151,27 @@ function plCheck(idk){
   fitWord();$('next').classList.remove('hide');
   if(ok)autoNext(1500);
 }
-function vScore(item,ok,soft){
+/* migracja do FSRS: stabilność z dotychczasowego pudełka, trudność średnia */
+function ensureF(d){if(d.s==null&&(d.b>0||(d.c+d.x)>0)){d.s=S_OF_B[d.b]||0.5;d.df=5;d.r=d.r||d.t}}
+const elDays=(a,b)=>Math.max(0,dnum(dkey(new Date(b)))-dnum(dkey(new Date(a))));
+function vScore(item,ok,soft,g){
   if(sess.extra){const d=vs(item.e.w)[item.k],ins=ok?null:{k:item.k,e:item.e,retry:true};if(ins)sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);sessCount(ok,item.e.w,item.k);return{prev:{...d},ins,k:item.k,e:item.e,wasRetry:!!item.retry,moved:false,d,soft:!!soft,extra:true}}
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
   const prev={...d};let ins=null;d.t=t;
   /* złe akcenty: nie zaliczone, ale bez cofania poziomu — słowo wraca w tej sesji, a po poprawie następny termin jutro */
   if(soft){d.d=t;ins={k:item.k,e,retry:true,soft:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);trackStep(e.w,item.k,prev.b,d.b,VMAST,true);logDay(false);sessCount(false,e.w,item.k);save();return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:false,d,soft:true}}
-  if(ok&&item.soft){d.c++;d.d=t+DAY}
+  if(S.set.algo!=='classic'){
+    /* FSRS: ocena 1 nie pamiętam, 2 trudne (z poprawką), 3 dobre, 4 łatwe (szybko); dobra odpowiedź przed terminem nic nie zmienia */
+    ensureF(d);const el=elDays(d.r||d.t,t),ret=S.set.ret||.9;let st=null,gr=0;
+    if(ok&&item.soft){d.c++;d.d=t+DAY}
+    else if(ok){d.c++;
+      if(item.retry){gr=3;st=fNext({s:d.s||0.5,d:d.df||5},0,3)}
+      else if(d.d<dayEnd()){gr=g||3;if(gr===4&&(!d.s||el<1))gr=3;st=fNext(d.s?{s:d.s,d:d.df}:null,el,gr)}}
+    else{d.x++;gr=1;st=fNext(d.s?{s:d.s,d:d.df}:null,el,1);d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
+    if(st){d.s=st.s;d.df=st.d;d.r=t;d.b=bFromS(st.s);if(ok)d.d=t+fIvl(st.s,ret)*DAY;
+      const L=S.log||(S.log=[]);L.push([t,e.w,item.k,gr,el]);if(L.length>20000)L.splice(0,L.length-20000)}
+  }
+  else if(ok&&item.soft){d.c++;d.d=t+DAY}
   else if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<dayEnd()){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
   else{d.x++;d.b=0;d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
   trackStep(e.w,item.k,prev.b,d.b,VMAST,ok);
@@ -1148,7 +1187,8 @@ function check(idk){
   answered=true;
   const e=cur.e,fr=cur.k==='a';
   const res=idk?{ok:false}:fr?checkPL(inp,e):checkFR(inp,e);
-  undo=vScore(cur,res.ok,res.soft);
+  const easy=res.ok&&!res.note&&!cur.retry&&(now()-(cur.ts||0))<3500+120*frForm(e).length;
+  undo=vScore(cur,res.ok,res.soft,res.note?2:easy?4:3);
   $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
   $('card').className='card '+(res.ok?'okc pop':res.soft?'warnc':'badc'+(idk?'':' shake'));
   const A=arts(e);
@@ -1183,7 +1223,7 @@ function introDone(known){
   if(!cur||cur.k!=='intro'||answered)return;answered=true;
   const e=cur.e,t=now();
   if(!vs(e.w)&&!sess.extra){
-    S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},i:t,k:1}:{a:{b:0,d:t,c:0,x:0,t},p:{b:0,d:t,c:0,x:0,t},i:t};
+    S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t,s:20,df:fD0(4),r:t},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t,s:20,df:fD0(4),r:t},i:t,k:1}:{a:{b:0,d:t,c:0,x:0,t},p:{b:0,d:t,c:0,x:0,t},i:t};
     if(sess.train){const D=day();D.nwt=(D.nwt||0)+1;(D.tw||(D.tw=[])).push(e.w)}else day().nw++;
   }
   if(known){const before=sess.Q.length;sess.Q=sess.Q.filter(x=>!(x.e===e&&(x.k==='a'||x.k==='p')));sess.total-=before-sess.Q.length}
@@ -1366,6 +1406,7 @@ function renderSet(){
   updLayout();
   seg('sSpeed','speed',SPEEDS);
   seg('sLay','layout',[['std','Standardowy'],['compact','Kompaktowy (telefon)']]);
+  seg('sAlgo','algo',[['fsrs','FSRS (zalecany)'],['classic','Klasyczny (pudełka)']]);seg('sRet','ret',[[.9,'90%'],[.93,'93%'],[.95,'95%']]);$('retRow').classList.toggle('hide',S.set.algo==='classic');
   seg('sNpd','npd',[[5,'5'],[10,'10'],[15,'15'],[20,'20'],[30,'30']]);
   $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
   {const p=pool(),kn=p.filter(e=>vMast(e.w)).length,ln=p.filter(e=>vs(e.w)).length-kn;$('poolNote').textContent=`W kampanii: ${p.length} słów · znane ${kn} · w nauce ${ln}`}
