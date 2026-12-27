@@ -108,6 +108,9 @@ footer a:hover{color:var(--ink)}
 .mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
+.mode[data-mode=xsent]{--c:#5b5fc7}.mode[data-mode=xdict]{--c:#2b8a9e}.mode[data-mode=xhard]{--c:#a0436b}
+.word.sent{font-weight:600;letter-spacing:0;line-height:1.3}.word.sent .gap{display:inline-block;min-width:3.2em;border-bottom:3px solid currentColor;margin:0 .1em}.word .hit{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+.dxb{display:inline-flex;gap:10px;align-items:center}.dxb button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 18px;font-size:30px;line-height:1;color:var(--ink)}.dxb button.sl{font-size:15px;font-weight:700}
 .mode[data-mode=vday]{--c:#e23b4e}.mode[data-mode=vrev]{--c:#d9601f}.mode[data-mode=vmore]{--c:#b8860b}.mode[data-mode=va]{--c:#1f7fbf}.mode[data-mode=vp]{--c:#0e8f7e}.mode[data-mode=errors]{--c:#7a4fd6}.mode[data-mode=g]{--c:#c2417a}.mode[data-mode=plural]{--c:#5b6b8c}
 .home h3.sec{font-size:15px;margin:22px 0 10px;color:var(--mut);font-weight:700}
 .home .today+h3.sec{margin-top:4px}
@@ -146,6 +149,12 @@ footer a:hover{color:var(--ink)}
   </div>
   <h3 class="sec">Kategorie</h3>
   <div class="cats" id="catList"></div>
+  <h3 class="sec">Dodatki <small>nie liczą się do postępów</small></h3>
+  <div class="modes">
+    <button class="mode" data-mode="xsent" id="btnSent"><strong>Zdania z luką</strong><span id="sentInfo"></span></button>
+    <button class="mode" data-mode="xdict" id="btnDict2"><strong>Dyktando</strong><span id="dictInfo"></span></button>
+    <button class="mode" data-mode="xhard" id="btnHard"><strong>Trudne słowa</strong><span id="hardInfo"></span></button>
+  </div>
   <div class="pick">
     <h3>Jak ćwiczyć</h3>
     <div class="quick">
@@ -449,7 +458,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
 
 <script>
 {
-let W=[],BY={},PLIDX=new Map(),FRIDX=new Map();
+let W=[],BY={},PLIDX=new Map(),FRIDX=new Map(),SENT={};
 const CATS={L:'Ludzie',C:'Ciało i zdrowie',D:'Dom i przedmioty',J:'Jedzenie i picie',M:'Miasto i miejsca',P:'Przyroda i zwierzęta',T:'Czas',W:'Praca i szkoła',U:'Uczucia i umysł',R:'Podróże i transport',S:'Społeczeństwo',O:'Ubrania',K:'Kultura i rozrywka',A:'Pojęcia ogólne'};
 const TOPS=[100,250,500,1000,1500,2000,2500,3000,99999];
 const DAY=864e5, IV=[0,DAY,3*DAY,7*DAY,16*DAY,40*DAY];
@@ -748,6 +757,11 @@ function dayPlan(p){
 }
 const powt=n=>plf(n,'powtórka','powtórki','powtórek');
 let errOpt='due';const ERRX=10;
+/* Dodatki: zdania z luką, dyktando, trudne słowa — bez wpływu na powtórki, paski i statystyki */
+const XN=15,HARDMIN=3,HARDN=10;
+const sentPool=()=>{const all=Object.keys(SENT).filter(w=>BY[w]).map(w=>BY[w]),mine=all.filter(e=>vs(e.w));return mine.length>=5?{L:mine,mine:true}:{L:all,mine:false}};
+const dictPool=()=>W.filter(e=>vs(e.w));
+const hardPool=()=>W.filter(e=>errOf(e.w)>=HARDMIN).sort((a,b)=>errOf(b.w)-errOf(a.w));
 /* Le ou la: liczba słów albo czas (s) */
 const GLENS=[[50,'50'],[100,'100'],[200,'200'],['t30','30 s'],['t60','60 s'],['t120','120 s']];
 const gSecs=L=>typeof L==='string'?+L.slice(1):0;
@@ -780,6 +794,10 @@ function renderHome(){
   $('gLenChips').innerHTML=GLENS.map(([v,l])=>`<button class="chip" data-gl="${v}" aria-pressed="${String(S.set.gLen)===String(v)}">${l}</button>`).join('');
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
   $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'przerobione słowo','przerobione słowa','przerobionych słów')} · wpisz l. mnogą`:'po pierwszej sesji dnia';
+  {const sp=sentPool(),dp=dictPool(),hp=hardPool();
+   $('sentInfo').textContent=Object.keys(SENT).length?`${sp.L.length} ${plf(sp.L.length,'zdanie','zdania','zdań')}${sp.mine?' z twoich słów':''}`:'wczytuję…';$('btnSent').disabled=!sp.L.length;
+   $('dictInfo').textContent=dp.length?`słuchasz i piszesz · ${dp.length} ${plf(dp.length,'słowo','słowa','słów')}`:'po pierwszej sesji dnia';$('btnDict2').disabled=!dp.length;
+   $('hardInfo').textContent=hp.length?`${hp.length} ${plf(hp.length,'słowo','słowa','słów')} z ${HARDMIN}+ błędami`:'brak — świetnie!';$('btnHard').disabled=!hp.length;}
   $('campScope').textContent=S.set.top===99999?`wszystkie słowa (${p.length})`:`Top ${S.set.top}`;
   renderCats();
   drawQuick();
@@ -888,6 +906,9 @@ function start(mode,list){
       while(base.length<L&&gp.length){const nx=shuffle(gp);if(gp.length>1&&nx[0]===base[base.length-1])nx.push(nx.shift());base=base.concat(nx)}
       Q=base.slice(0,L).map(e=>gItem(e,mode))}
   }
+  else if(mode==='xsent'){const sp=sentPool();Q=shuffle(sp.L).slice(0,XN).map(e=>({k:'sx',e,s:SENT[e.w]}))}
+  else if(mode==='xdict')Q=shuffle(dictPool()).slice(0,XN).map(e=>({k:'dx',e}));
+  else if(mode==='xhard')Q=weave([],hardPool().slice(0,HARDN));
   else if(mode==='tcat'){
     const ws=W.filter(e=>e.c===trainOpt.c);
     if(trainOpt.k==='rev')Q=shuffle(vDue(ws).map(({k,e})=>({k,e})));
@@ -897,7 +918,7 @@ function start(mode,list){
   else if(mode==='plural')Q=shuffle(mpool(p)).slice(0,S.set.len).map(e=>({k:'pl',e}));
   if(!Q.length)return;
   sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false,st:new Map(),err0:errItems(p).length};
-  sess.train=mode==='tcat';sess.cat=mode==='tcat'?trainOpt.c:'';
+  sess.train=mode==='tcat';sess.extra=mode[0]==='x';sess.cat=mode==='tcat'?trainOpt.c:'';
   if(mode==='g'&&!list&&gSecs(S.set.gLen)){sess.timed=sess.left=gSecs(S.set.gLen);clearInterval(clock);clock=setInterval(()=>{sess.left--;updBar();if(sess.left<=0){clearInterval(clock);finish()}},1000)}
   for(const id of['home','sum'])$(id).classList.add('hide');$('play').classList.remove('hide');
   $('tM').querySelector('b').textContent=S.set.tiles==='un'?'UN':'LE';
@@ -950,7 +971,7 @@ function next(){
   if(!cur){finish();return}
   answered=false;
   const e=cur.e;
-  $('fb').innerHTML='';$('card').className='card';$('next').classList.add('hide');$('ansPre').classList.add('hide');
+  $('fb').innerHTML='';$('card').className='card';$('next').classList.add('hide');$('ansPre').classList.add('hide');$('word').classList.remove('sent');
   $('word').className='word';
   $('wCat').textContent=CATS[e.c];
   if(cur.k==='g'){
@@ -961,7 +982,7 @@ function next(){
   }else if(cur.k==='intro'){
     showUI('i');
     const A=arts(e);
-    $('wPl').innerHTML='<span class="newb">Nowe słowo</span>';
+    $('wPl').innerHTML=sess.mode==='xhard'?`<span class="newb badb">Trudne słowo · ${errOf(e.w)}× błąd</span>`:'<span class="newb">Nowe słowo</span>';$('iKnow').classList.toggle('hide',sess.mode==='xhard');
     $('word').innerHTML=hl(frForm(e));$('word').classList.add(e.g);
     $('fb').innerHTML=`<div class="tr intro-tr" style="font-size:22px;margin-top:2px">${esc(e.t)}</div><div class="sub intro-sub" style="margin-top:8px">${hl(e.po?A.indS:[A.sing,A.indS,A.plur].filter((x,i,a)=>a.indexOf(x)===i&&x!==frForm(e)).join(' · '))}</div>${accLegend(frForm(e))}<div class="cpmsg" id="cpMsg"></div>`;
     const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder='przepisz po francusku…';
@@ -969,6 +990,18 @@ function next(){
     $('accBar').innerHTML=need.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
     a.focus({preventScroll:true});
     speak(frForm(e));
+  }else if(cur.k==='sx'||cur.k==='dx'){
+    showUI('v');
+    const sx=cur.k==='sx';
+    $('wPl').innerHTML=`<span class="dir">${sx?'Zdanie z luką':'Dyktando'}</span>${cur.retry?' · ↻':''}`;
+    if(sx){const [fr,pl]=cur.s;$('word').classList.add('sent');$('word').innerHTML=esc(fr).replace(/\[[^\]]+\]/,'<span class="gap"></span>');$('fb').innerHTML=`<div class="tr" style="font-size:16px">${esc(pl)}</div>`}
+    else{$('wCat').textContent='';$('word').innerHTML='<span class="dxb"><button type="button" id="dxPlay" aria-label="Odtwórz">🔊</button><button type="button" class="sl" id="dxSlow">wolniej</button></span>';$('fb').innerHTML='<div class="tr" style="font-size:15px">Wpisz, co słyszysz — z rodzajnikiem</div>';
+      $('dxPlay').onclick=ev=>{ev.stopPropagation();speak(frForm(e),true);$('ans').focus()};$('dxSlow').onclick=ev=>{ev.stopPropagation();const r=S.set.rate;S.set.rate=.6;speak(frForm(e),true);S.set.rate=r;$('ans').focus()};
+      setTimeout(()=>speak(frForm(e),true),150)}
+    const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder=sx?'brakujące słowo…':'co słyszysz…';
+    $('accBar').innerHTML=ACC.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');
+    $('chk').disabled=$('idk').disabled=false;$('vbtn').classList.remove('hide');$('accBar').classList.remove('hide');
+    a.focus({preventScroll:true});if(S.set.layout==='compact')window.scrollTo(0,0);
   }else if(cur.k==='pl'){
     showUI('v');
     $('wPl').innerHTML=`<span class="dir">Liczba mnoga</span>${cur.retry?' · ↻':''}`;
@@ -1003,15 +1036,15 @@ function next(){
 function fitWord(){
   const el=$('word'),card=$('card');if(!el||$('play').classList.contains('hide'))return;
   const compact=document.body.classList.contains('compact');
-  let size=compact?44:60;const min=18;
+  const sx=el.classList.contains('sent');let size=sx?(compact?22:28):compact?44:60;const min=sx?14:18,lines=sx?4:2;
   el.style.fontSize=size+'px';
-  const bad=()=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>size*1.12*2+2||(compact&&card.scrollHeight>card.clientHeight+1);
+  const bad=()=>el.scrollWidth>el.clientWidth+1||el.scrollHeight>size*(sx?1.3:1.12)*lines+2||(compact&&card.scrollHeight>card.clientHeight+1);
   while(size>min&&bad()){size-=2;el.style.fontSize=size+'px'}
 }
 addEventListener('resize',()=>requestAnimationFrame(fitWord));
 function logDay(ok){const D=day();D.n++;if(ok)D.ok++;setTimeout(renderGoal,0)}
 function sessCount(ok,w,kind){
-  if(ok){sess.ok++;sess.run++;if(sess.run>S.best.run)S.best.run=sess.run}
+  if(ok){sess.ok++;sess.run++;if(!sess.extra&&sess.run>S.best.run)S.best.run=sess.run}
   else{sess.bad++;sess.run=0;const m=sess.mist.get(w)||new Set();m.add(kind);sess.mist.set(w,m)}
   if(!cur.retry)sess.first++;
   sess.recent=[w,...sess.recent].slice(0,12);
@@ -1057,6 +1090,24 @@ function plRule(e){const s=e.w,p=e.p;
   if(/ou$/.test(s)&&p===s+'x')return 'wyjątek: -ou → -oux (bijou, caillou, chou, genou, hibou, joujou, pou)';
   if(p===s+'s')return 'zwykle + s';
   return 'forma nieregularna';}
+function xCheck(idk){
+  const e=cur.e,inp=$('ans').value,sx=cur.k==='sx';
+  if(!idk&&!inp.trim()){$('ans').focus();return}
+  answered=true;
+  const nn=v=>String(v).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
+  const want=sx?cur.s[0].match(/\[([^\]]+)\]/)[1]:frForm(e),n=nn(inp);
+  const ok=!idk&&n===nn(want),soft=!idk&&!ok&&deacc(n)===deacc(nn(want));
+  if(!ok)sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,{...cur,retry:true});
+  sessCount(ok,e.w,cur.k);
+  $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
+  $('card').className='card '+(ok?'okc pop':soft?'warnc':'badc'+(idk?'':' shake'));updBar();
+  if(sx){$('word').innerHTML=esc(cur.s[0]).replace(/\[([^\]]+)\]/,(m,f)=>`<span class="hit ${e.g}">${hl(f)}</span>`);speak(cur.s[0].replace(/[\[\]]/g,''),true)}
+  else{$('word').classList.add(e.g);$('word').innerHTML=hl(frForm(e));speak(frForm(e),true)}
+  const verdict=ok?'Dobrze!':soft?'Prawie — popraw akcenty':idk?'Zapamiętaj:':'Niestety nie';
+  $('fb').innerHTML=`<div class="verdict ${ok?'ok':soft?'warn':'bad'}">${verdict}</div>${sx?`<div class="tr" style="font-size:16px">${esc(cur.s[1])}</div><div class="sub"><b class="${e.g}">${hl(arts(e).sing)}</b> — ${esc(e.t)}</div>`:`<div class="tr" style="font-size:18px">${esc(e.t)}</div>`}${!ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>${accLegend(want)}`:''}`;
+  fitWord();$('next').classList.remove('hide');
+  if(ok)autoNext(sx?2600:1500);
+}
 function plCheck(idk){
   const e=cur.e,inp=$('ans').value;
   if(!idk&&!inp.trim()){$('ans').focus();return}
@@ -1076,6 +1127,7 @@ function plCheck(idk){
   if(ok)autoNext(1500);
 }
 function vScore(item,ok,soft){
+  if(sess.extra){const d=vs(item.e.w)[item.k],ins=ok?null:{k:item.k,e:item.e,retry:true};if(ins)sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);sessCount(ok,item.e.w,item.k);return{prev:{...d},ins,k:item.k,e:item.e,wasRetry:!!item.retry,moved:false,d,soft:!!soft,extra:true}}
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
   const prev={...d};let ins=null;d.t=t;
   /* złe akcenty: nie zaliczone, ale bez cofania poziomu — słowo wraca w tej sesji, a po poprawie następny termin jutro */
@@ -1089,6 +1141,7 @@ function vScore(item,ok,soft){
 }
 function check(idk){
   if(!answered&&cur&&cur.k==='pl'){plCheck(idk);return}
+  if(!answered&&cur&&(cur.k==='sx'||cur.k==='dx')){xCheck(idk);return}
   if(answered||!cur||(cur.k!=='a'&&cur.k!=='p'))return;
   const inp=$('ans').value;
   if(!idk&&!inp.trim()){$('ans').focus();return}
@@ -1105,8 +1158,8 @@ function check(idk){
   if(res.ok&&fast&&!res.note){$('fb').innerHTML=`<div class="verdict ok">Dobrze!</div>${fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div>`}`;fitWord();timer=setTimeout(next,1300);return}
   const verdict=res.soft?'Prawie — popraw akcenty':res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
   const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}${res.soft?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}`;
-  const sl=res.soft?`<div class="step warn"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Nie zaliczone, poziom bez zmian · wróci za chwilę</div>`:cur.soft&&res.ok?`<div class="step"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Akcenty poprawione · kolejny krok jutro</div>`:stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
-  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':res.soft?'warn':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk&&!res.soft?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
+  const sl=sess.extra?'':res.soft?`<div class="step warn"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Nie zaliczone, poziom bez zmian · wróci za chwilę</div>`:cur.soft&&res.ok?`<div class="step"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Akcenty poprawione · kolejny krok jutro</div>`:stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
+  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':res.soft?'warn':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk&&!res.soft?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div>${sess.extra?'':'<button class="ovr" id="ovr">Uznaj moją odpowiedź</button>'}`:''}`;
   if($('ovr'))$('ovr').onclick=override;
   fitWord();
   $('next').classList.remove('hide');
@@ -1129,7 +1182,7 @@ function override(){
 function introDone(known){
   if(!cur||cur.k!=='intro'||answered)return;answered=true;
   const e=cur.e,t=now();
-  if(!vs(e.w)){
+  if(!vs(e.w)&&!sess.extra){
     S.voc[e.w]=known?{a:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},p:{b:VMAST,d:t+VIV[VMAST],c:0,x:0,t},i:t,k:1}:{a:{b:0,d:t,c:0,x:0,t},p:{b:0,d:t,c:0,x:0,t},i:t};
     if(sess.train){const D=day();D.nwt=(D.nwt||0)+1;(D.tw||(D.tw=[])).push(e.w)}else day().nw++;
   }
@@ -1153,7 +1206,7 @@ $('ans').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault(
 $('accBar').addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-c]'))ev.preventDefault()});
 /* przyciski pod polem odpowiedzi nie zabierają mu fokusu — klawiatura zostaje otwarta */
 let lockedVal='';
-for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro'||cur.k==='pl')&&document.activeElement===$('ans'))ev.preventDefault()});
+for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro'||cur.k==='pl'||cur.k==='sx'||cur.k==='dx')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('word').addEventListener('click',()=>{if(cur&&(cur.k==='intro'||cur.k==='g'||cur.k==='a'||cur.k==='pl'))speak(cur.k==='g'&&cur.pl?cur.e.p:frForm(cur.e))});
 $('fb').addEventListener('pointerdown',ev=>{if(ev.target.closest('#ovr')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('ans').addEventListener('beforeinput',ev=>{if(answered)ev.preventDefault()});
@@ -1204,13 +1257,13 @@ function finish(){
   <p>${sess.timed?`poprawnych w ${sess.timed} s · ${sess.bad} źle · rekord ${S.best['g'+sess.timed]||0}`:`${sess.ok} dobrze, ${sess.bad} źle`}</p>${rec}${prog}
   ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
-    ${mist.length?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
+    ${mist.length&&!sess.extra?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
     ${againMode?`<button class="btn ${mist.length?'':'pri'}" id="sAgain">${againLabel}</button>`:''}
     <button class="btn" id="sHome">Wróć do menu</button>
   </div>`;
   $('play').classList.add('hide');$('sum').classList.remove('hide');updLayout();
   const mode=sess.mode;
-  if(mist.length)$('sMist').onclick=()=>startS('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
+  if(mist.length&&!sess.extra)$('sMist').onclick=()=>startS('custom',shuffle(mist.flatMap(({e,ks})=>ks.map(k=>({k,e})))));
   if(againMode)$('sAgain').onclick=()=>startS(againMode);
   $('sHome').onclick=()=>{sess=null;show('play')};
   renderHd();window.scrollTo(0,0);
@@ -1358,6 +1411,7 @@ function boot(d){load(d);show('play');drawSync();if(S.set.sync)syncNow().then(()
 const ld=$('loading');
 fetch('words.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(raw=>{
   initData(raw);ld.remove();
+  fetch('sentences.json').then(r=>r.ok?r.json():[]).then(a=>{for(const[w,fr,pl]of a)SENT[w]=[fr,pl];if(tab==='play'&&!sess)renderHome()}).catch(()=>{});
   H?.ready?H.ready(boot):boot(H?.data??{});
 }).catch(()=>{ld.textContent='Nie udało się wczytać listy słów. Odśwież stronę.'});
 }

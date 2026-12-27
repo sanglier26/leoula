@@ -1,0 +1,256 @@
+chose|J'ai oublié une [chose] importante.|Zapomniałem o jednej ważnej rzeczy.
+homme|Un [homme] attend devant la porte.|Jakiś mężczyzna czeka przed drzwiami.
+jour|C'est le plus beau [jour] de ma vie.|To najpiękniejszy dzień w moim życiu.
+temps|Je n'ai pas le [temps] aujourd'hui.|Nie mam dziś czasu.
+femme|Cette [femme] parle trois langues.|Ta kobieta mówi trzema językami.
+fois|Je suis venu ici une seule [fois].|Byłem tu tylko jeden raz.
+vie|La [vie] est belle à la campagne.|Życie na wsi jest piękne.
+main|Donne-moi la [main] pour traverser.|Daj mi rękę, żeby przejść przez ulicę.
+œil|Il a quelque chose dans l'[œil].|Ma coś w oku.
+heure|Le train part dans une [heure].|Pociąg odjeżdża za godzinę.
+père|Mon [père] travaille à la banque.|Mój ojciec pracuje w banku.
+monde|Il veut faire le tour du [monde].|Chce objechać świat dookoła.
+an|Ma fille a cinq [ans].|Moja córka ma pięć lat.
+mère|Ma [mère] fait un gâteau.|Moja matka piecze ciasto.
+fille|Leur [fille] va à l'école.|Ich córka chodzi do szkoły.
+tête|J'ai mal à la [tête].|Boli mnie głowa.
+nuit|Il a plu toute la [nuit].|Padało całą noc.
+coup|Il a reçu un [coup] sur la tête.|Dostał cios w głowę.
+dieu|Les Grecs croyaient en plusieurs [dieux].|Grecy wierzyli w wielu bogów.
+maison|Notre [maison] a un grand jardin.|Nasz dom ma duży ogród.
+air|J'ai besoin d'un peu d'[air] frais.|Potrzebuję trochę świeżego powietrza.
+soir|On se voit ce [soir] ?|Widzimy się dziś wieczorem?
+moment|Attends un [moment], s'il te plaît.|Poczekaj chwilę, proszę.
+ami|Paul est mon meilleur [ami].|Paul jest moim najlepszym przyjacielem.
+monsieur|Bonjour, [monsieur], je peux vous aider ?|Dzień dobry panu, mogę w czymś pomóc?
+besoin|J'ai [besoin] de ton aide.|Potrzebuję twojej pomocy.
+nom|Quel est ton [nom] ?|Jak masz na imię?
+porte|Ferme la [porte], il fait froid.|Zamknij drzwi, jest zimno.
+mort|La [mort] de son chien l'a rendu triste.|Śmierć psa go zasmuciła.
+accord|Je suis d'[accord] avec toi.|Zgadzam się z tobą.
+peur|Elle a [peur] du noir.|Ona boi się ciemności.
+amour|Il écrit des lettres d'[amour].|On pisze listy miłosne.
+côté|Assieds-toi à côté de moi, de ce [côté].|Usiądź obok mnie, po tej stronie.
+mot|Je ne connais pas ce [mot].|Nie znam tego słowa.
+raison|Tu as [raison], c'est trop cher.|Masz rację, to za drogie.
+place|Il n'y a plus de [place] dans le bus.|W autobusie nie ma już miejsca.
+fait|C'est un [fait] connu de tous.|To fakt znany wszystkim.
+eau|Je voudrais un verre d'[eau].|Poproszę szklankę wody.
+terre|La [Terre] tourne autour du Soleil.|Ziemia krąży wokół Słońca.
+voix|Elle a une très belle [voix].|Ona ma bardzo piękny głos.
+question|Est-ce que je peux poser une [question] ?|Czy mogę zadać pytanie?
+corps|Le [corps] humain a deux cents os.|Ciało ludzkie ma dwieście kości.
+fils|Leur [fils] est médecin.|Ich syn jest lekarzem.
+rue|J'habite dans cette [rue].|Mieszkam na tej ulicy.
+histoire|Raconte-moi une [histoire].|Opowiedz mi historię.
+idée|C'est une très bonne [idée] !|To bardzo dobry pomysł!
+voiture|Ma [voiture] est en panne.|Mój samochód jest zepsuty.
+argent|Je n'ai plus d'[argent].|Nie mam już pieniędzy.
+visage|Il a un [visage] souriant.|Ma uśmiechniętą twarz.
+chambre|Ma [chambre] est au premier étage.|Mój pokój jest na pierwszym piętrze.
+pied|Je vais à l'école à [pied].|Chodzę do szkoły pieszo.
+année|Bonne [année] à tous !|Szczęśliwego Nowego Roku wszystkim!
+maman|[Maman], j'ai faim !|Mamo, jestem głodny!
+matin|Je bois du café le [matin].|Rano piję kawę.
+famille|Ma [famille] habite à Lyon.|Moja rodzina mieszka w Lyonie.
+travail|Je pars au [travail] à huit heures.|Wychodzę do pracy o ósmej.
+ville|Paris est une grande [ville].|Paryż to duże miasto.
+affaire|C'est une [affaire] sérieuse.|To poważna sprawa.
+cœur|Son [cœur] bat très vite.|Jego serce bije bardzo szybko.
+bras|Il s'est cassé le [bras].|Złamał rękę.
+part|Je veux une [part] de gâteau.|Chcę kawałek ciasta.
+mois|Je pars en vacances le [mois] prochain.|Jadę na wakacje w przyszłym miesiącu.
+problème|Il n'y a pas de [problème].|Nie ma problemu.
+frère|Mon [frère] est plus grand que moi.|Mój brat jest wyższy ode mnie.
+peine|Ce n'est pas la [peine] de crier.|Nie ma potrzeby krzyczeć.
+guerre|La [guerre] a duré quatre ans.|Wojna trwała cztery lata.
+suite|La [suite] de l'histoire est demain.|Ciąg dalszy historii jutro.
+point|Ce [point] est très important.|Ten punkt jest bardzo ważny.
+train|Le [train] arrive à midi.|Pociąg przyjeżdża w południe.
+minute|J'arrive dans une [minute].|Będę za minutę.
+instant|Un [instant], je vous prie.|Chwileczkę, proszę.
+fin|C'est la [fin] du film.|To koniec filmu.
+bout|La gare est au [bout] de la rue.|Dworzec jest na końcu ulicy.
+lit|Le chat dort sur le [lit].|Kot śpi na łóżku.
+mal|J'ai [mal] au dos.|Boli mnie plecy.
+type|Quel [type] de musique aimes-tu ?|Jaki typ muzyki lubisz?
+garçon|Ce petit [garçon] est très drôle.|Ten mały chłopiec jest bardzo zabawny.
+sang|Il a perdu beaucoup de [sang].|Stracił dużo krwi.
+madame|Merci, [madame] !|Dziękuję pani!
+façon|Il parle d'une [façon] étrange.|Mówi w dziwny sposób.
+personne|Cette [personne] est très gentille.|Ta osoba jest bardzo miła.
+table|Les clés sont sur la [table].|Klucze są na stole.
+cas|Dans ce [cas], je reste ici.|W takim przypadku zostaję tutaj.
+chance|Bonne [chance] pour ton examen !|Powodzenia na egzaminie!
+force|Il n'a plus de [force].|Nie ma już siły.
+semaine|Je travaille cinq jours par [semaine].|Pracuję pięć dni w tygodniu.
+fond|Il y a une pièce au [fond] du sac.|Na dnie torby jest moneta.
+regard|Elle a un [regard] triste.|Ma smutne spojrzenie.
+envie|J'ai [envie] d'une glace.|Mam ochotę na lody.
+feu|On a fait un [feu] dans la cheminée.|Rozpaliliśmy ogień w kominku.
+truc|C'est quoi, ce [truc] ?|Co to za rzecz?
+pas|Il a fait un [pas] en avant.|Zrobił krok do przodu.
+doute|Il n'y a aucun [doute].|Nie ma żadnych wątpliwości.
+soleil|Le [soleil] brille aujourd'hui.|Dziś świeci słońce.
+route|La [route] est longue jusqu'à Nice.|Droga do Nicei jest długa.
+ordre|Le général a donné un [ordre].|Generał wydał rozkaz.
+lieu|Ce [lieu] est magnifique.|To miejsce jest wspaniałe.
+ciel|Le [ciel] est bleu ce matin.|Niebo jest dziś rano niebieskie.
+pays|La France est un beau [pays].|Francja to piękny kraj.
+silence|Le [silence] règne dans la salle.|W sali panuje cisza.
+pièce|L'appartement a trois [pièces].|Mieszkanie ma trzy pokoje.
+sorte|C'est une [sorte] de fromage.|To rodzaj sera.
+plaisir|Avec [plaisir] !|Z przyjemnością!
+cause|Quelle est la [cause] de l'accident ?|Jaka jest przyczyna wypadku?
+bois|La table est en [bois].|Stół jest z drewna.
+lettre|J'ai reçu une [lettre] de ma tante.|Dostałem list od ciotki.
+lumière|Éteins la [lumière], s'il te plaît.|Zgaś światło, proszę.
+chien|Mon [chien] s'appelle Rex.|Mój pies ma na imię Rex.
+mur|Il y a un tableau sur le [mur].|Na ścianie wisi obraz.
+verre|Un [verre] de vin rouge, s'il vous plaît.|Poproszę kieliszek czerwonego wina.
+partie|La première [partie] du film est lente.|Pierwsza część filmu jest powolna.
+mec|C'est un [mec] sympa.|To fajny facet.
+face|La boulangerie est en [face] de la poste.|Piekarnia jest naprzeciwko poczty.
+cheveu|Elle a les [cheveux] longs.|Ona ma długie włosy.
+mari|Son [mari] est cuisinier.|Jej mąż jest kucharzem.
+reste|Je mangerai le [reste] demain.|Resztę zjem jutro.
+genre|Ce n'est pas mon [genre].|To nie w moim stylu.
+bruit|Qu'est-ce que c'est, ce [bruit] ?|Co to za hałas?
+bouche|Ne parle pas la [bouche] pleine.|Nie mów z pełnymi ustami.
+esprit|Il a l'[esprit] ouvert.|Ma otwarty umysł.
+droit|Tu as le [droit] de dire non.|Masz prawo odmówić.
+fenêtre|Ouvre la [fenêtre], il fait chaud.|Otwórz okno, jest gorąco.
+âge|Quel [âge] as-tu ?|Ile masz lat?
+compte|J'ai ouvert un [compte] à la banque.|Otworzyłem konto w banku.
+mer|Nous allons à la [mer] en été.|Latem jeździmy nad morze.
+état|La maison est en mauvais [état].|Dom jest w złym stanie.
+jeu|Les enfants aiment ce [jeu].|Dzieci lubią tę grę.
+général|Le [général] parle aux soldats.|Generał przemawia do żołnierzy.
+police|Appelle la [police] !|Wezwij policję!
+chemin|Je connais le [chemin].|Znam drogę.
+endroit|C'est un [endroit] tranquille.|To spokojne miejsce.
+journée|Bonne [journée] !|Miłego dnia!
+école|Les enfants sont à l'[école].|Dzieci są w szkole.
+gars|Les [gars], on y va !|Chłopaki, idziemy!
+sœur|Ma [sœur] habite à Paris.|Moja siostra mieszka w Paryżu.
+doigt|Il s'est coupé le [doigt].|Skaleczył się w palec.
+café|Un [café], s'il vous plaît.|Poproszę kawę.
+papa|[Papa] rentre à six heures.|Tata wraca o szóstej.
+sens|Cette phrase n'a pas de [sens].|To zdanie nie ma sensu.
+jambe|Il a mal à la [jambe].|Boli go noga.
+parent|Mes [parents] habitent à la campagne.|Moi rodzice mieszkają na wsi.
+vérité|Dis-moi la [vérité].|Powiedz mi prawdę.
+salle|La [salle] est pleine de monde.|Sala jest pełna ludzi.
+arme|Le soldat porte une [arme].|Żołnierz nosi broń.
+service|Le [service] est rapide dans ce restaurant.|Obsługa w tej restauracji jest szybka.
+film|On regarde un [film] ce soir ?|Obejrzymy dziś wieczorem film?
+milieu|Il y a une table au [milieu] de la pièce.|Na środku pokoju stoi stół.
+papier|J'ai besoin d'une feuille de [papier].|Potrzebuję kartki papieru.
+docteur|Le [docteur] arrive tout de suite.|Lekarz zaraz przyjdzie.
+épaule|Il a mis la main sur mon [épaule].|Położył mi rękę na ramieniu.
+cours|Le [cours] de français commence à neuf heures.|Lekcja francuskiego zaczyna się o dziewiątej.
+bureau|Mon [bureau] est au troisième étage.|Moje biuro jest na trzecim piętrze.
+dos|Il dort sur le [dos].|Śpi na plecach.
+geste|C'est un joli [geste].|To miły gest.
+effet|Ce médicament fait [effet] rapidement.|Ten lek szybko działa.
+journal|Mon grand-père lit le [journal].|Mój dziadek czyta gazetę.
+cheval|Elle monte à [cheval].|Ona jeździ konno.
+bord|Nous avons une maison au [bord] de la mer.|Mamy dom nad brzegiem morza.
+photo|Je peux prendre une [photo] ?|Mogę zrobić zdjęcie?
+sac|Mon [sac] est trop lourd.|Moja torba jest za ciężka.
+coin|Il y a une pharmacie au [coin] de la rue.|Na rogu ulicy jest apteka.
+vent|Le [vent] souffle fort.|Wiatr mocno wieje.
+retour|Bon [retour] à la maison !|Szczęśliwego powrotu do domu!
+âme|Il a une [âme] d'artiste.|Ma duszę artysty.
+arbre|Un oiseau chante dans l'[arbre].|Na drzewie śpiewa ptak.
+rêve|J'ai fait un [rêve] étrange.|Miałem dziwny sen.
+musique|J'écoute de la [musique] le soir.|Wieczorem słucham muzyki.
+attention|[Attention], la route est glissante !|Uwaga, droga jest śliska!
+parole|Il a tenu [parole].|Dotrzymał słowa.
+couleur|Quelle est ta [couleur] préférée ?|Jaki jest twój ulubiony kolor?
+maître|Le chien obéit à son [maître].|Pies słucha swojego pana.
+ombre|Il fait frais à l'[ombre].|W cieniu jest chłodno.
+roi|Le [roi] vit dans un château.|Król mieszka w zamku.
+peau|Elle a la [peau] très claire.|Ona ma bardzo jasną skórę.
+patron|Mon [patron] est en vacances.|Mój szef jest na urlopie.
+hôtel|Notre [hôtel] est près de la plage.|Nasz hotel jest blisko plaży.
+image|Ce livre a de belles [images].|Ta książka ma piękne obrazki.
+rapport|Il doit écrire un [rapport].|Musi napisać raport.
+forme|Ce gâteau a la [forme] d'un cœur.|To ciasto ma kształt serca.
+oreille|Il me parle à l'[oreille].|Mówi mi do ucha.
+faute|Ce n'est pas ma [faute] !|To nie moja wina!
+fleur|Il lui offre une [fleur].|Daje jej kwiat.
+voyage|Bon [voyage] !|Szczęśliwej podróży!
+dame|Une vieille [dame] traverse la rue.|Starsza pani przechodzi przez ulicę.
+copain|Je vais au cinéma avec un [copain].|Idę do kina z kolegą.
+souvenir|J'ai acheté un [souvenir] pour ma mère.|Kupiłem pamiątkę dla mamy.
+lèvre|Elle se mord la [lèvre].|Przygryza wargę.
+espèce|Cette [espèce] d'oiseau est rare.|Ten gatunek ptaka jest rzadki.
+téléphone|Ton [téléphone] sonne.|Dzwoni twój telefon.
+pierre|La maison est en [pierre].|Dom jest z kamienia.
+carte|Regarde la [carte] de la ville.|Spójrz na mapę miasta.
+début|Le [début] du livre est passionnant.|Początek książki jest pasjonujący.
+confiance|J'ai [confiance] en toi.|Ufam ci.
+oncle|Mon [oncle] habite en Belgique.|Mój wujek mieszka w Belgii.
+nez|Il a un grand [nez].|Ma duży nos.
+habitude|J'ai l'[habitude] de me lever tôt.|Mam zwyczaj wcześnie wstawać.
+ligne|Prenez la [ligne] 4 du métro.|Proszę jechać linią 4 metra.
+sourire|Elle a un joli [sourire].|Ma ładny uśmiech.
+fête|On organise une [fête] samedi.|W sobotę urządzamy imprezę.
+paix|Laisse-moi en [paix] !|Zostaw mnie w spokoju!
+armée|Il a servi dans l'[armée].|Służył w wojsku.
+mariage|Le [mariage] aura lieu en juin.|Ślub odbędzie się w czerwcu.
+seconde|Attends une [seconde] !|Poczekaj sekundę!
+jardin|Les enfants jouent dans le [jardin].|Dzieci bawią się w ogrodzie.
+impression|J'ai l'[impression] qu'il va pleuvoir.|Mam wrażenie, że będzie padać.
+capitaine|Le [capitaine] reste sur le bateau.|Kapitan zostaje na statku.
+odeur|Quelle bonne [odeur] !|Jaki piękny zapach!
+signe|Il m'a fait un [signe] de la main.|Pomachał mi ręką.
+numéro|Quel est ton [numéro] de téléphone ?|Jaki jest twój numer telefonu?
+bonheur|L'argent ne fait pas le [bonheur].|Pieniądze szczęścia nie dają.
+or|Elle porte une bague en [or].|Nosi złoty pierścionek.
+village|Mes grands-parents vivent dans un petit [village].|Moi dziadkowie mieszkają w małej wsi.
+boulot|J'ai trouvé un nouveau [boulot].|Znalazłem nową robotę.
+soldat|Le [soldat] rentre chez lui.|Żołnierz wraca do domu.
+bébé|Le [bébé] dort enfin.|Dziecko wreszcie śpi.
+plan|J'ai un [plan] pour ce week-end.|Mam plan na ten weekend.
+prix|Quel est le [prix] de ce livre ?|Jaka jest cena tej książki?
+sentiment|C'est un [sentiment] étrange.|To dziwne uczucie.
+robe|Elle porte une [robe] rouge.|Ma na sobie czerwoną sukienkę.
+vue|De ma fenêtre, j'ai une belle [vue].|Z okna mam piękny widok.
+manière|Il le fait à sa [manière].|Robi to po swojemu.
+honneur|C'est un [honneur] de vous rencontrer.|To zaszczyt pana poznać.
+groupe|Nous voyageons en [groupe].|Podróżujemy w grupie.
+sujet|Changeons de [sujet].|Zmieńmy temat.
+intérieur|L'[intérieur] de la maison est moderne.|Wnętrze domu jest nowoczesne.
+flic|Un [flic] m'a arrêté pour un contrôle.|Glina zatrzymał mnie do kontroli.
+pouvoir|Le [pouvoir] change les gens.|Władza zmienia ludzi.
+joie|Elle saute de [joie].|Skacze z radości.
+chat|Le [chat] boit du lait.|Kot pije mleko.
+cuisine|Maman est dans la [cuisine].|Mama jest w kuchni.
+mouvement|Ne fais aucun [mouvement] !|Nie ruszaj się!
+président|Le [président] parle à la télé.|Prezydent przemawia w telewizji.
+scène|L'acteur entre en [scène].|Aktor wchodzi na scenę.
+boîte|Mets les jouets dans la [boîte].|Włóż zabawki do pudełka.
+cour|Les enfants jouent dans la [cour].|Dzieci bawią się na podwórku.
+prison|Le voleur est en [prison].|Złodziej jest w więzieniu.
+exemple|Donne-moi un [exemple].|Podaj mi przykład.
+peuple|Le [peuple] veut la liberté.|Lud chce wolności.
+balle|Le chien court après la [balle].|Pies biegnie za piłką.
+médecin|Il faut aller chez le [médecin].|Trzeba iść do lekarza.
+seigneur|Le [seigneur] vivait dans le château.|Pan mieszkał w zamku.
+situation|La [situation] est difficile.|Sytuacja jest trudna.
+camp|Les soldats rentrent au [camp].|Żołnierze wracają do obozu.
+église|L'[église] est au centre du village.|Kościół jest w centrum wsi.
+pensée|Je suis perdu dans mes [pensées].|Jestem pogrążony w myślach.
+bateau|On fait une promenade en [bateau].|Pływamy łodzią.
+époque|À cette [époque], il n'y avait pas d'internet.|W tamtej epoce nie było internetu.
+avion|L'[avion] décolle à dix heures.|Samolot startuje o dziesiątej.
+marche|La [marche] est bonne pour la santé.|Chodzenie jest dobre dla zdrowia.
+avis|À mon [avis], il a tort.|Moim zdaniem on nie ma racji.
+ennemi|Il n'a pas d'[ennemi].|Nie ma żadnego wroga.
+faim|J'ai très [faim].|Jestem bardzo głodny.
+cri|On a entendu un [cri] dans la nuit.|W nocy usłyszeliśmy krzyk.
+front|Il a de la fièvre, touche son [front].|Ma gorączkę, dotknij jego czoła.
+prince|Le [prince] épouse la princesse.|Książę żeni się z księżniczką.
+princesse|La [princesse] dort dans la tour.|Księżniczka śpi w wieży.

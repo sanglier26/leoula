@@ -14,6 +14,7 @@ if (single > 0) {
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'index.html'), html.replace('<!--PWA-->', '').replace('<!--SW-->', ''));
   fs.copyFileSync(r('data/words.json'), path.join(out, 'words.json'));
+  fs.copyFileSync(r('data/sentences.json'), path.join(out, 'sentences.json'));
   console.log('wrote', out);
   process.exit(0);
 }
@@ -47,6 +48,7 @@ html = html
   .replace('<!--SW-->', "<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !window.Capacitor) addEventListener('load', () => { const had = !!navigator.serviceWorker.controller; let done = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } }); navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });</script>");
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.copyFileSync(r('data/words.json'), path.join(dist, 'words.json'));
+fs.copyFileSync(r('data/sentences.json'), path.join(dist, 'sentences.json'));
 for (const f of fs.readdirSync(r('public'))) if (f !== 'sw.js') fs.copyFileSync(r('public/' + f), path.join(dist, f));
 
 // Service worker: precache every built file; cache name changes whenever content changes.

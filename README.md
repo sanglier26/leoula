@@ -24,6 +24,7 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **tryb ekspresowy:** po dobrej odpowiedzi przez chwilę widać poprawną formę
 - **Liczba mnoga:** pokazane słowo z rodzajnikiem i tłumaczenie, rodzajnik les/des już wpisany — wpisuje się samą formę liczby mnogiej (akcenty muszą być dobre); po odpowiedzi reguła (np. -al → -aux, wyjątek -ou → -oux); tylko słowa już przerobione, jak w Le ou la
 - **zakładka Nauka:** Rodzaj po końcówce (końcówki męskie/żeńskie z procentem pewności i przykładem) i Liczba mnoga (reguły z liczbą słów z bazy, przykładami i wyjątkami), przełączane na górze; Słownik zawiera już tylko słowa
+- **Dodatki** (nie liczą się do postępów, nie zmieniają powtórek, pasków ani statystyk): **Zdania z luką** (500 zdań do najczęstszych słów, z polskim tłumaczeniem; wpisuje się brakujące słowo), **Dyktando** (słuchasz i piszesz z rodzajnikiem, przycisk „wolniej”), **Trudne słowa** (słowa z 3+ błędami: karta do przepisania i oba kierunki). Zdania: data/sent_a.txt i sent_b.txt → data/sentences.json
 - **Sesja dnia** w dwóch wariantach z tej samej puli na dziś: **Powtórki** (wszystkie powtórki z terminem dzisiaj) albo **+ nowe** (te same powtórki i dzisiejsze nowe słowa); pod kafelkami wybór części dnia: ¼, ⅓, ½ albo całość (liczona od całej dziennej puli, więc 4 × ¼ = cały dzień); pasek Dziś pokazuje osobno powtórki i nowe
 - **Moje błędy:** Na dziś (te z terminem dzisiaj), Na dziś + 10 (dodatkowe ćwiczenie, bez zmiany terminów) albo Wszystkie
 - **Poćwicz więcej:** kolejna porcja nowych słów ponad dzienny limit
