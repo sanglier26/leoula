@@ -132,6 +132,7 @@ footer a:hover{color:var(--ink)}
   <div class="modes">
     <button class="mode" data-mode="g" id="btnG"><strong>Le ou la ?</strong><span id="gInfo"></span></button>
     <button class="mode" data-mode="plural" id="btnPl"><strong>Liczba mnoga</strong><span id="plInfo"></span></button>
+    <div class="part"><span>Le ou la:</span><div class="chips" id="gLenChips"></div></div>
   </div>
   <div class="pick">
     <h3>Jak ćwiczyć</h3>
@@ -160,7 +161,8 @@ footer a:hover{color:var(--ink)}
 .sndb{font-size:18px!important;width:44px;color:var(--ink)!important;padding:0!important}
 .cnt{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 18px 26px;text-align:center;position:relative;min-height:230px;display:flex;flex-direction:column;justify-content:flex-start;transition:border-color .2s,background .2s}
-.card.okc{border-color:var(--ok)}.card.badc{border-color:var(--bad)}
+.card.okc{border-color:var(--ok)}.card.badc{border-color:var(--bad)}.card.warnc{border-color:#e08a00}
+.verdict.warn{color:light-dark(#b86e00,#ffb547)}.step.warn{color:light-dark(#b86e00,#ffb547)}.step.warn .dots{color:var(--ok)}
 .tags{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 .pl{background:var(--acc);color:#fff;border-radius:6px;padding:1px 8px;font-weight:600}
 .dir{font-weight:700;color:var(--ink)}
@@ -190,6 +192,7 @@ footer a:hover{color:var(--ink)}
 .fb .yours{margin-top:8px;font-size:15px;color:var(--mut)}.fb .yours s{color:var(--bad)}
 .fb .note2{display:inline-block;margin-top:8px;font-size:14px;padding:4px 10px;border-radius:8px;background:color-mix(in srgb,#f0a500 20%,transparent);color:light-dark(#7a5000,#ffcf66)}
 .fb .ovr{margin-top:10px;background:none;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px;color:var(--mut);min-height:40px}
+.vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vrow select{flex:1;min-width:180px;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
 .hint{margin-top:6px;font-size:15px;color:var(--mut)}.hint b{color:var(--ink);font-size:18px}.hint span{display:block;font-size:12.5px;margin-top:2px}
 .compact .hint{margin-top:2px;font-size:14px}.compact .hint span{display:none}
 .step{margin-top:8px;font-size:14px;color:var(--mut);font-weight:600}.step.ok{color:var(--ok)}.step.bad{color:var(--bad)}.step .dots{letter-spacing:2px;margin-right:4px;color:var(--ok)}.step.bad .dots{color:var(--bad)}
@@ -386,12 +389,14 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   <h3>Słówka</h3>
   <div class="opt" id="npdRow"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
-  <div class="opt"><label class="t">Długość ćwiczeń FR → PL, PL → FR, Le ou la, Liczba mnoga</label><div class="seg" id="sLen"></div></div>
+  <div class="opt"><label class="t">Długość ćwiczeń FR → PL, PL → FR, Liczba mnoga</label><div class="seg" id="sLen"></div></div>
   <div class="opt"><label class="t">Rodzajnik przy słowie</label><div class="seg" id="sTiles"></div></div>
   <h3>Rodzaj (le / la)</h3>
   <div class="opt"><label class="t">Liczba mnoga</label><div class="seg" id="sPlural"></div></div>
   <div class="opt"><label class="tog">Tłumaczenie od razu<input type="checkbox" id="sTr"></label></div>
   <div class="opt"><label class="tog">Dźwięk<input type="checkbox" id="sSpeak"></label></div>
+  <div class="opt"><label class="t" for="sVoice">Głos</label><div class="vrow"><select id="sVoice"></select><button class="chip" id="sVoiceT">▶ Posłuchaj</button></div><div class="note" id="voiceNote"></div></div>
+  <div class="opt"><label class="t">Tempo mowy</label><div class="seg" id="sRate"></div></div>
   <h3>Synchronizacja</h3>
   <div class="opt">
     <label class="t" for="syncCode">Kod synchronizacji</label>
@@ -452,7 +457,7 @@ const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];r
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -561,8 +566,9 @@ function checkFR(inp,e){
   const forms=e.po?[e.w]:[e.w,e.p];
   let hit=null,note='';
   if(forms.includes(n))hit=e;
-  else if(forms.some(f=>deacc(f)===d)){hit=e;note='Uważaj na akcenty: '+want}
-  else if(d.length>=5&&forms.some(f=>lev(deacc(f),d)<=1)){hit=e;note='Literówka — poprawnie: '+want}
+  else if(forms.some(f=>deacc(f)===d))return{ok:false,soft:true,note:'Złe akcenty — poprawnie: '+want};
+  else if(d.length>=5&&forms.some(f=>lev(f,n)<=1)){hit=e;note='Literówka — poprawnie: '+want}
+  else if(d.length>=5&&forms.some(f=>lev(deacc(f),d)<=1))return{ok:false,soft:true,note:'Literówka i akcenty — poprawnie: '+want};
   else{
     const mine=new Set(plVariants(e.t).map(deacc));
     const alt=(FRIDX.get(d)||[]).find(x=>x!==e&&plVariants(x.t).some(v=>mine.has(deacc(v))));
@@ -712,6 +718,9 @@ function dayPlan(p){
 }
 const powt=n=>plf(n,'powtórka','powtórki','powtórek');
 let errOpt='due';const ERRX=10;
+/* Le ou la: liczba słów albo czas (s) */
+const GLENS=[[50,'50'],[100,'100'],[200,'200'],['t30','30 s'],['t60','60 s'],['t120','120 s']];
+const gSecs=L=>typeof L==='string'?+L.slice(1):0;
 /* ekran startowy */
 function renderHome(){
   const p=pool(),due=vDue(p),nl=Math.min(newLeft(),p.filter(e=>!vs(e.w)).length),known=p.filter(e=>vMast(e.w)).length;
@@ -736,7 +745,9 @@ function renderHome(){
     erDue?`<button class="chip pri" data-err="due">Na dziś (${erDue})</button>`:'',
     ex?`<button class="chip${erDue?'':' pri'}" data-err="plus">${erDue?`Na dziś + ${ex} (${erDue+ex})`:`Dodatkowo ${ex}`}</button>`:'',
     er.length>erDue+ex?`<button class="chip" data-err="all">Wszystkie (${er.length})</button>`:''].join('');
-  $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}`:'po pierwszej sesji dnia';
+  const gsec=gSecs(S.set.gLen),grec=gsec?(S.best['g'+gsec]||0):0;
+  $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}${gsec&&grec?` · rekord ${gsec} s: ${grec}`:''}`:'po pierwszej sesji dnia';
+  $('gLenChips').innerHTML=GLENS.map(([v,l])=>`<button class="chip" data-gl="${v}" aria-pressed="${String(S.set.gLen)===String(v)}">${l}</button>`).join('');
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
   $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
   $('topChips').innerHTML=TOPS.map(t=>`<button class="chip" data-top="${t}" aria-pressed="${S.set.top===t}">${t===99999?'Wszystkie ('+W.length+')':'Top '+t}</button>`).join('');
@@ -786,6 +797,7 @@ async function startS(mode,list){
   start(mode,list);
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
+$('gLenChips').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;const v=b.dataset.gl;S.set.gLen=v[0]==='t'?v:+v;save();renderHome()};
 $('partChips').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;S.set.part=+b.dataset.part;save();renderHome()};
 $('errChips').onclick=e=>{const b=e.target.closest('[data-err]');if(!b)return;errOpt=b.dataset.err;startS('errors')};
 
@@ -833,13 +845,16 @@ function start(mode,list){
   }
   else if(mode==='errors'){const er=errItems(p),du=er.filter(x=>x.due),rest=er.filter(x=>!x.due);Q=[...shuffle(du),...(errOpt==='all'?shuffle(rest):errOpt==='plus'||!du.length?shuffle(rest).slice(0,ERRX):[])].map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e})}
   else if(mode==='g'){
-    const gp=gpool(p),d=gDue(gp).slice(0,S.set.len);
-    const rest=shuffle(gp.filter(e=>!d.includes(e))).slice(0,Math.max(0,S.set.len-d.length));
-    Q=shuffle([...d,...rest]).map(e=>gItem(e,mode));
+    const gp=gpool(p),L=S.set.gLen||50;
+    if(gSecs(L))Q=shuffle(gp).map(e=>gItem(e,mode));
+    else{const d=gDue(gp);let base=[...shuffle(d),...shuffle(gp.filter(e=>!d.includes(e)))];
+      while(base.length<L&&gp.length){const nx=shuffle(gp);if(gp.length>1&&nx[0]===base[base.length-1])nx.push(nx.shift());base=base.concat(nx)}
+      Q=base.slice(0,L).map(e=>gItem(e,mode))}
   }
   else if(mode==='plural')Q=shuffle(mpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
   if(!Q.length)return;
   sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false,st:new Map(),err0:errItems(p).length};
+  if(mode==='g'&&!list&&gSecs(S.set.gLen)){sess.timed=sess.left=gSecs(S.set.gLen);clearInterval(clock);clock=setInterval(()=>{sess.left--;updBar();if(sess.left<=0){clearInterval(clock);finish()}},1000)}
   for(const id of['home','sum'])$(id).classList.add('hide');$('play').classList.remove('hide');
   $('tM').querySelector('b').textContent=S.set.tiles==='un'?'UN':'LE';
   $('tF').querySelector('b').textContent=S.set.tiles==='un'?'UNE':'LA';
@@ -847,14 +862,35 @@ function start(mode,list){
   next();
 }
 function updBar(){
+  if(sess.timed){$('progI').style.width=(100*(sess.timed-sess.left)/sess.timed)+'%';$('cnt').innerHTML=`<b>${Math.max(0,sess.left)} s</b> · ${sess.ok} ✓`;return}
   $('progI').style.width=(100*sess.first/Math.max(1,sess.total))+'%';$('cnt').textContent=`${sess.first}/${sess.total}`;
 }
-function speak(txt){
-  if(!S.set.speak)return;
-  const T=window.Capacitor?.Plugins?.TextToSpeech;
-  if(T){T.stop?.().catch(()=>{});T.speak({text:txt,lang:'fr-FR',rate:.95}).catch(()=>{});return}
+/* głosy francuskie: najlepszy wybierany automatycznie (Natural/Neural/Online/Google, fr-FR), albo ten z Ustawień */
+let VOICES=[];
+const voiceScore=v=>(/fr[-_]fr/i.test(v.lang)?5:0)+(/natural|neural|online|premium|enhanced|wavenet|studio/i.test(v.name)?10:0)+(/google/i.test(v.name)?4:0)+(/network/i.test(v.name)?2:0)+(/compact|espeak/i.test(v.name)?-6:0);
+async function loadVoices(){
+  const T=window.Capacitor?.Plugins?.TextToSpeech;let L=[];
+  try{
+    if(T?.getSupportedVoices){const r=await T.getSupportedVoices();L=(r.voices||[]).map((v,i)=>({id:i,name:v.name||v.voiceURI||('głos '+i),lang:v.lang||''}))}
+    else if('speechSynthesis'in window)L=speechSynthesis.getVoices().map(v=>({id:v.voiceURI||v.name,name:v.name,lang:v.lang,v}));
+  }catch(e){}
+  VOICES=L.filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));
+  if(tab==='set')drawVoices();
+}
+if('speechSynthesis'in window)speechSynthesis.onvoiceschanged=loadVoices;
+setTimeout(loadVoices,300);
+const pickVoice=()=>VOICES.find(v=>v.name===S.set.voice)||VOICES[0];
+function speak(txt,force){
+  if(!S.set.speak&&!force)return;
+  const T=window.Capacitor?.Plugins?.TextToSpeech,V=pickVoice(),rate=S.set.rate||.9;
+  if(T){T.stop?.().catch(()=>{});const o={text:txt,lang:'fr-FR',rate};if(V&&typeof V.id==='number')o.voice=V.id;T.speak(o).catch(()=>T.speak({text:txt,lang:'fr-FR',rate}).catch(()=>{}));return}
   if(!('speechSynthesis'in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=rate;if(V?.v)u.voice=V.v;speechSynthesis.speak(u)}catch(e){}
+}
+function drawVoices(){
+  const sel=$('sVoice');if(!sel)return;
+  sel.innerHTML=`<option value="">Automatycznie${VOICES[0]?' ('+esc(VOICES[0].name)+')':''}</option>`+VOICES.map(v=>`<option value="${esc(v.name)}"${v.name===S.set.voice?' selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  $('voiceNote').textContent=VOICES.length?`${VOICES.length} ${plf(VOICES.length,'głos francuski','głosy francuskie','głosów francuskich')} na tym urządzeniu.`:'Brak francuskiego głosu na tym urządzeniu — zainstaluj go w ustawieniach systemu (Zamiana tekstu na mowę).';
 }
 function showUI(which){
   $('gUI').classList.toggle('hide',which!=='g');
@@ -865,6 +901,7 @@ function showUI(which){
 function autoNext(ms){const b=$('next');b.classList.remove('hide','run');if(!S.set.auto)return;b.style.setProperty('--dur',ms+'ms');void b.offsetWidth;b.classList.add('run');timer=setTimeout(next,ms)}
 function next(){
   clearTimeout(timer);undo=null;$('next').classList.remove('run');
+  if(sess.timed&&sess.Q.length<3)sess.Q.push(...shuffle(gpool()).map(e=>gItem(e,'g')));
   cur=sess.Q.shift();
   if(!cur){finish();return}
   answered=false;
@@ -945,7 +982,7 @@ function answer(g){
   if(r)rule=r.g===e.g?`<span class="rule">-${esc(r.e)} → zwykle ${r.g==='m'?'męski':'żeński'} (${Math.round(r.share*100)}% w bazie)</span>`:`<span class="rule ex">Wyjątek! -${esc(r.e)} to zwykle rodzaj ${r.g==='m'?'męski':'żeński'}</span>`;
   const main=S.set.tiles==='un'&&!cur.pl?A.indS:A.def;
   const sub=cur.pl?`${A.sing} · ${A.indS}`:(S.set.tiles==='un'?`${A.sing} · ${A.plur}`:`${A.indS} · ${A.plur}`);
-  const auto=S.set.speed==='fast';
+  const auto=S.set.speed==='fast'||!!sess.timed;
   if(!auto)$('fb').innerHTML=`<div class="verdict ${ok?'ok':'bad'}">${ok?(sess.run>=5?'Brawo! Seria '+sess.run:'Dobrze!'):'Niestety — to rodzaj '+(e.g==='m'?'męski':'żeński')}</div><div class="art ${e.g}">${esc(main)}</div><div class="sub">${esc(sub)}</div><div class="tr">${esc(e.t)}</div>${rule}${s.x>0?gsl:''}`;
   speak(cur.pl?A.def:A.sing);
   fitWord();
@@ -955,10 +992,13 @@ function answer(g){
   else $('next').classList.remove('hide');
 }
 /* słówka */
-function vScore(item,ok){
+function vScore(item,ok,soft){
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
   const prev={...d};let ins=null;d.t=t;
-  if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<dayEnd()){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
+  /* złe akcenty: nie zaliczone, ale bez cofania poziomu — słowo wraca w tej sesji, a po poprawie następny termin jutro */
+  if(soft){d.d=t;ins={k:item.k,e,retry:true,soft:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins);trackStep(e.w,item.k,prev.b,d.b,VMAST,true);logDay(false);sessCount(false,e.w,item.k);save();return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:false,d,soft:true}}
+  if(ok&&item.soft){d.c++;d.d=t+DAY}
+  else if(ok){d.c++;if(item.retry){d.b=Math.max(1,Math.min(d.b,1));d.d=t+VIV[1]}else if(d.d<dayEnd()){d.b=Math.min(VMAX,d.b+1);d.d=t+VIV[d.b]}}
   else{d.x++;d.b=0;d.d=t;ins={k:item.k,e,retry:true};sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,ins)}
   trackStep(e.w,item.k,prev.b,d.b,VMAST,ok);
   logDay(ok);sessCount(ok,e.w,item.k);save();
@@ -971,18 +1011,18 @@ function check(idk){
   answered=true;
   const e=cur.e,fr=cur.k==='a';
   const res=idk?{ok:false}:fr?checkPL(inp,e):checkFR(inp,e);
-  undo=vScore(cur,res.ok);
+  undo=vScore(cur,res.ok,res.soft);
   $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
-  $('card').className='card '+(res.ok?'okc pop':'badc'+(idk?'':' shake'));
+  $('card').className='card '+(res.ok?'okc pop':res.soft?'warnc':'badc'+(idk?'':' shake'));
   const A=arts(e);
   const fast=S.set.speed==='fast';
   speak(frForm(e));
   updBar();
   if(res.ok&&fast&&!res.note){timer=setTimeout(next,450);return}
-  const verdict=res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
-  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}`;
-  const sl=stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
-  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
+  const verdict=res.soft?'Prawie — popraw akcenty':res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
+  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}${res.soft?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}`;
+  const sl=res.soft?`<div class="step warn"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Nie zaliczone, poziom bez zmian · wróci za chwilę</div>`:cur.soft&&res.ok?`<div class="step"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Akcenty poprawione · kolejny krok jutro</div>`:stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
+  $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':res.soft?'warn':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk&&!res.soft?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div><button class="ovr" id="ovr">Uznaj moją odpowiedź</button>`:''}`;
   if($('ovr'))$('ovr').onclick=override;
   fitWord();
   $('next').classList.remove('hide');
@@ -1053,6 +1093,7 @@ function finish(){
   sess.ended=true;
   const n=sess.ok+sess.bad,pct=n?Math.round(100*sess.ok/n):0;
   let rec='';
+  if(sess.timed&&sess.left<=0){const k='g'+sess.timed;if(sess.ok>(S.best[k]||0)){S.best[k]=sess.ok;rec='<p><b style="color:var(--ok)">Nowy rekord!</b></p>';dirty=true}save()}
   const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),D=dayPlan(p0),revN=D.rp+D.left.length,dayN=revN+3*D.np,partL=(S.set.part||1)<1;
@@ -1060,7 +1101,7 @@ function finish(){
   const mN=Math.min(npdEff(),D.fresh),mC=3*mN;
   const nm=(n)=>partL&&(sess.mode==='vrev'?D.rRem>D.rp:(D.rRem>D.rp||D.nRem>D.np))?'Następna część':'Reszta na dziś';
   const againLabel=againMode==='vrev'?`${nm()} (${revN} ${powt(revN)})`:againMode==='vday'?`${nm()} (${dayN} ${kart(dayN)})`:againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'?(errItems(p0).some(x=>x.due)?'Jeszcze raz':'Przećwicz dodatkowo (bez zmiany terminów)'):'Jeszcze raz';
-  const title=pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
+  const title=sess.timed&&sess.left<=0?'Czas minął!':pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
   /* postęp w tej sesji: ile słów (kierunków) o krok bliżej, ile opanowanych, ile od nowa; Moje błędy przed → po */
   let prog='';
   if(sess.st.size){
@@ -1075,8 +1116,8 @@ function finish(){
     </div>`;
   }
   $('sum').innerHTML=`<h2>${title}</h2>
-  <div class="big">${pct}%</div>
-  <p>${sess.ok} dobrze, ${sess.bad} źle</p>${rec}${prog}
+  <div class="big">${sess.timed?sess.ok:pct+'%'}</div>
+  <p>${sess.timed?`poprawnych w ${sess.timed} s · ${sess.bad} źle · rekord ${S.best['g'+sess.timed]||0}`:`${sess.ok} dobrze, ${sess.bad} źle`}</p>${rec}${prog}
   ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
     ${mist.length?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
@@ -1179,12 +1220,15 @@ function renderSet(){
   $('planNote').innerHTML=PL.on?planText(true):'';
   seg('sOrder','vorder',[['freq','Od najczęstszych'],['random','Losowo']]);
   seg('sLen','len',[[10,'10'],[20,'20'],[30,'30'],[50,'50']]);
+  seg('sRate','rate',[[.75,'Wolno'],[.9,'Spokojnie'],[1,'Normalnie']]);drawVoices();
   seg('sTiles','tiles',[['le','LE / LA'],['un','UN / UNE']]);
   seg('sPlural','plural',[['never','Nigdy'],['some','Czasem (30%)'],['always','Zawsze']]);
   $('sSpeak').checked=S.set.speak;$('sTr').checked=S.set.tr;$('sAuto').checked=S.set.auto;
   drawSync();
 }
 $('sSpeak').onchange=e=>{S.set.speak=e.target.checked;save();drawQuick()};
+$('sVoice').onchange=e=>{S.set.voice=e.target.value;save();speak('Bonjour, la maison, le château',true)};
+$('sVoiceT').onclick=()=>speak('Bonjour, la maison, le château',true);
 function setCode(c){
   c=String(c||'').trim().toUpperCase().replace(/\s+/g,'-');
   if(!SYNC_RE.test(c)){$('syncMsg').style.color='var(--bad)';$('syncMsg').textContent='Kod: 6–64 znaków, tylko litery A–Z, cyfry, - i _.';return}
