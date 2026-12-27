@@ -22,6 +22,7 @@ Nauka francuskich rzeczowników razem z rodzajnikiem. Najpierw słówka: program
 - **głos:** automatycznie wybierany najlepszy dostępny francuski głos (Natural/Neural/Online/Google), w Ustawieniach wybór głosu, przycisk Posłuchaj i tempo mowy
 - **Kampania i trening (od 4.0.0):** kampania = zakres z Ustawień (wszystkie słowa albo Top N) + plan, sesja dnia, Moje błędy i paski Dziś/Całość; Trening = FR → PL, PL → FR, Le ou la, Liczba mnoga i Kategorie. Każda kategoria ma własny pasek (znane / w nauce / razem) i przyciski Powtórki, +10 nowych, Przećwicz 20. Nowe słowa z treningu kategorii nie liczą się do dziennej porcji kampanii ani do paska Dziś (wiedza o słowie jest wspólna, więc w Całości są widoczne)
 - **tryb ekspresowy:** po dobrej odpowiedzi przez chwilę widać poprawną formę
+- **Liczba mnoga:** pokazane słowo z rodzajnikiem i tłumaczenie, rodzajnik les/des już wpisany — wpisuje się samą formę liczby mnogiej (akcenty muszą być dobre); po odpowiedzi reguła (np. -al → -aux, wyjątek -ou → -oux); tylko słowa już przerobione, jak w Le ou la
 - **Sesja dnia** w dwóch wariantach z tej samej puli na dziś: **Powtórki** (wszystkie powtórki z terminem dzisiaj) albo **+ nowe** (te same powtórki i dzisiejsze nowe słowa); pod kafelkami wybór części dnia: ¼, ⅓, ½ albo całość (liczona od całej dziennej puli, więc 4 × ¼ = cały dzień); pasek Dziś pokazuje osobno powtórki i nowe
 - **Moje błędy:** Na dziś (te z terminem dzisiaj), Na dziś + 10 (dodatkowe ćwiczenie, bez zmiany terminów) albo Wszystkie
 - **Poćwicz więcej:** kolejna porcja nowych słów ponad dzienny limit

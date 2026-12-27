@@ -215,6 +215,8 @@ footer a:hover{color:var(--ink)}
 .tile.right{box-shadow:0 0 0 4px var(--ok)}.tile.wrong{box-shadow:0 0 0 4px var(--bad)}
 .vui{margin-top:16px}
 .vui input{width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:56px}
+.vui .inrow{display:flex;align-items:center;gap:10px}.vui .inrow input{flex:1;min-width:0}.vui .pre{font-size:20px;font-weight:700;color:var(--mut)}
+.plr{margin-top:6px;font-size:14px;color:var(--mut)}
 .vui input:focus{border-color:var(--ink);outline:none}
 .vui input.done{opacity:.7;caret-color:transparent}
 .acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -282,7 +284,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
     <button class="tile f" id="tF"><b>LA</b><small>żeński</small></button>
   </div>
   <div class="vui hide" id="vUI">
-    <input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <div class="inrow"><span class="pre hide" id="ansPre"></span><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></div>
     <div class="acc" id="accBar"></div>
     <div class="vbtn" id="vbtn"><button id="idk">Nie wiem</button><button class="chk" id="chk">Sprawdź ↵</button></div>
   </div>
@@ -626,7 +628,8 @@ function pool(){return W.filter(e=>e.r<=S.set.top)}
 const trainWords=()=>new Set(S.days[dkey()]?.tw||[]);
 /* Le ou la: słowa, które choć raz były w sesji (sesja dnia / poćwicz więcej); liczba mnoga: tylko opanowane */
 const gpool=p=>(p||pool()).filter(e=>vs(e.w));
-const mpool=p=>(p||pool()).filter(e=>vMast(e.w));
+/* liczba mnoga: słowa już przerobione (jak w Le ou la), bez słów tylko w liczbie mnogiej */
+const mpool=p=>(p||pool()).filter(e=>vs(e.w)&&!e.po);
 /* termin liczony w dniach: wszystko z terminem dzisiaj (do północy) jest do zrobienia od rana */
 const dayEnd=()=>{const d=new Date(now());d.setHours(24,0,0,0);return +d};
 function vDue(p,dirs=['a','p']){const t=dayEnd()-1,o=[];for(const e of p){const s=vs(e.w);if(!s)continue;for(const k of dirs)if(s[k].d<=t)o.push({k,e,d:s[k].d})}return o.sort((a,b)=>a.d-b.d)}
@@ -733,7 +736,7 @@ const gSecs=L=>typeof L==='string'?+L.slice(1):0;
 /* ekran startowy */
 function renderHome(){
   const p=pool(),due=vDue(p),nl=Math.min(newLeft(),p.filter(e=>!vs(e.w)).length),known=p.filter(e=>vMast(e.w)).length;
-  const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),mp=mpool(p).filter(e=>e.p!==e.w||e.po),er=errItems(p);
+  const learning=p.filter(e=>vs(e.w)).length,gp=gpool(p),mp=mpool(p),er=errItems(p);
   $('tDue').textContent=due.length;$('tNew').textContent=nl;$('tNewL').textContent=`nowych na dziś (z ${npdEff()})`;
   $('tMast').textContent=known;$('tMastL').textContent='znanych z '+p.length;
   const D=dayPlan(p),L=D.left.length,part=(S.set.part||1)<1;
@@ -758,7 +761,7 @@ function renderHome(){
   $('gInfo').textContent=gp.length?`${gp.length} ${plf(gp.length,'przerobione słowo','przerobione słowa','przerobionych słów')}${gsec&&grec?` · rekord ${gsec} s: ${grec}`:''}`:'po pierwszej sesji dnia';
   $('gLenChips').innerHTML=GLENS.map(([v,l])=>`<button class="chip" data-gl="${v}" aria-pressed="${String(S.set.gLen)===String(v)}">${l}</button>`).join('');
   $('btnG').disabled=!gp.length;$('btnPl').disabled=!mp.length;
-  $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'znane słowo','znane słowa','znanych słów')}`:'po opanowaniu słówek';
+  $('plInfo').textContent=mp.length?`${mp.length} ${plf(mp.length,'przerobione słowo','przerobione słowa','przerobionych słów')} · wpisz l. mnogą`:'po pierwszej sesji dnia';
   $('campScope').textContent=S.set.top===99999?`wszystkie słowa (${p.length})`:`Top ${S.set.top}`;
   renderCats();
   drawQuick();
@@ -873,7 +876,7 @@ function start(mode,list){
     else if(trainOpt.k==='new')Q=weave([],freshList(ws).slice(0,TRN));
     else{const du=shuffle(vDue(ws).map(({k,e})=>({k,e}))),dk=new Set(du.map(x=>x.e.w+x.k));const lr=[];for(const e of ws)if(vs(e.w))for(const k of['a','p'])if(!dk.has(e.w+k))lr.push({k,e});Q=[...du,...shuffle(lr)].slice(0,TMIX)}
   }
-  else if(mode==='plural')Q=shuffle(mpool(p).filter(e=>e.p!==e.w||e.po)).slice(0,S.set.len).map(e=>gItem(e,mode));
+  else if(mode==='plural')Q=shuffle(mpool(p)).slice(0,S.set.len).map(e=>({k:'pl',e}));
   if(!Q.length)return;
   sess={mode,Q,ok:0,bad:0,first:0,total:Q.length,run:0,mist:new Map(),recent:[],t0:now(),ended:false,st:new Map(),err0:errItems(p).length};
   sess.train=mode==='tcat';sess.cat=mode==='tcat'?trainOpt.c:'';
@@ -929,7 +932,7 @@ function next(){
   if(!cur){finish();return}
   answered=false;
   const e=cur.e;
-  $('fb').innerHTML='';$('card').className='card';$('next').classList.add('hide');
+  $('fb').innerHTML='';$('card').className='card';$('next').classList.add('hide');$('ansPre').classList.add('hide');
   $('word').className='word';
   $('wCat').textContent=CATS[e.c];
   if(cur.k==='g'){
@@ -948,6 +951,17 @@ function next(){
     $('accBar').innerHTML=need.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
     a.focus({preventScroll:true});
     speak(frForm(e));
+  }else if(cur.k==='pl'){
+    showUI('v');
+    $('wPl').innerHTML=`<span class="dir">Liczba mnoga</span>${cur.retry?' · ↻':''}`;
+    $('word').innerHTML=hl(frForm(e));$('word').classList.add(e.g);
+    $('fb').innerHTML=`<div class="tr" style="font-size:19px">${esc(e.t)}</div>`;
+    $('ansPre').textContent=plPre(e);$('ansPre').classList.remove('hide');
+    const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder='liczba mnoga…';
+    $('accBar').innerHTML=ACC.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');
+    $('chk').disabled=$('idk').disabled=false;$('vbtn').classList.remove('hide');$('accBar').classList.remove('hide');
+    speak(frForm(e));a.focus({preventScroll:true});
+    if(S.set.layout==='compact')window.scrollTo(0,0);
   }else{
     showUI('v');
     const fr=cur.k==='a';
@@ -1015,6 +1029,34 @@ function answer(g){
   else $('next').classList.remove('hide');
 }
 /* słówka */
+/* liczba mnoga: rodzajnik les/des podany, wpisuje się samo słowo */
+const plPre=e=>/^une? /.test(frForm(e))?'des':'les';
+function plRule(e){const s=e.w,p=e.p;
+  if(p===s)return /[sxz]$/.test(s)?'bez zmian — słowo kończy się na -s, -x lub -z':'bez zmian';
+  if(/ail$/.test(s)&&/aux$/.test(p))return 'wyjątek: -ail → -aux';
+  if(/al$/.test(s)&&/aux$/.test(p))return '-al → -aux';
+  if(/(eau|au|eu)$/.test(s)&&p===s+'x')return '-eau, -au, -eu → + x';
+  if(/ou$/.test(s)&&p===s+'x')return 'wyjątek: -ou → -oux (bijou, caillou, chou, genou, hibou, joujou, pou)';
+  if(p===s+'s')return 'zwykle + s';
+  return 'forma nieregularna';}
+function plCheck(idk){
+  const e=cur.e,inp=$('ans').value;
+  if(!idk&&!inp.trim()){$('ans').focus();return}
+  answered=true;
+  let n=String(inp).toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim().replace(/^(les|des)\s+/,'');
+  const want=e.p,ok=!idk&&n===want,soft=!idk&&!ok&&deacc(n)===deacc(want);
+  if(!ok){sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,{k:'pl',e,retry:true})}
+  logDay(ok);sessCount(ok,e.w,'pl');save();
+  $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
+  $('card').className='card '+(ok?'okc pop':soft?'warnc':'badc'+(idk?'':' shake'));
+  const full=plPre(e)+' '+want;speak(full);updBar();
+  const fast=S.set.speed==='fast';
+  if(ok&&fast){$('fb').innerHTML=`<div class="verdict ok">Dobrze!</div><div class="art ${e.g}">${hl(full)}</div>`;fitWord();timer=setTimeout(next,1300);return}
+  const verdict=ok?'Dobrze!':soft?'Prawie — popraw akcenty':idk?'Zapamiętaj:':'Niestety nie';
+  $('fb').innerHTML=`<div class="verdict ${ok?'ok':soft?'warn':'bad'}">${verdict}</div><div class="art ${e.g}">${hl(full)}</div><div class="plr">${esc(plRule(e))}</div>${!ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${hl(plPre(e)+' '+n)}</s></div>`:''}${!ok?accLegend(want):''}`;
+  fitWord();$('next').classList.remove('hide');
+  if(ok)autoNext(1500);
+}
 function vScore(item,ok,soft){
   const e=item.e,s=vs(e.w),d=s[item.k],t=now();
   const prev={...d};let ins=null;d.t=t;
@@ -1028,6 +1070,7 @@ function vScore(item,ok,soft){
   return{prev,ins,k:item.k,e,wasRetry:!!item.retry,moved:ok&&prev.d<dayEnd(),d};
 }
 function check(idk){
+  if(!answered&&cur&&cur.k==='pl'){plCheck(idk);return}
   if(answered||!cur||(cur.k!=='a'&&cur.k!=='p'))return;
   const inp=$('ans').value;
   if(!idk&&!inp.trim()){$('ans').focus();return}
@@ -1092,8 +1135,8 @@ $('ans').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault(
 $('accBar').addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-c]'))ev.preventDefault()});
 /* przyciski pod polem odpowiedzi nie zabierają mu fokusu — klawiatura zostaje otwarta */
 let lockedVal='';
-for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro')&&document.activeElement===$('ans'))ev.preventDefault()});
-$('word').addEventListener('click',()=>{if(cur&&(cur.k==='intro'||cur.k==='g'||cur.k==='a'))speak(cur.k==='g'&&cur.pl?cur.e.p:frForm(cur.e))});
+for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro'||cur.k==='pl')&&document.activeElement===$('ans'))ev.preventDefault()});
+$('word').addEventListener('click',()=>{if(cur&&(cur.k==='intro'||cur.k==='g'||cur.k==='a'||cur.k==='pl'))speak(cur.k==='g'&&cur.pl?cur.e.p:frForm(cur.e))});
 $('fb').addEventListener('pointerdown',ev=>{if(ev.target.closest('#ovr')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('ans').addEventListener('beforeinput',ev=>{if(answered)ev.preventDefault()});
 $('ans').addEventListener('input',()=>{if(answered&&$('ans').value!==lockedVal)$('ans').value=lockedVal});
