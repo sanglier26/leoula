@@ -7,11 +7,10 @@ n'est-ce pas ?|nieprawdaż? (prawda?)
 s'il vous plaît|proszę (grzecznie, do pana/pani)
 s'il te plaît|proszę (do ciebie)
 d'accord|zgoda, w porządku
-beaucoup|dużo
+beaucoup|dużo (bardzo)
 quelqu'un|ktoś
 quelque chose|coś
 quelquefois|niekiedy
-parfois|czasami
 toujours|zawsze
 longtemps|długo
 maintenant|teraz
@@ -22,26 +21,17 @@ auprès de|przy, u (kogoś)
 où|gdzie
 là-bas|tam (daleko)
 voilà|oto (proszę bardzo)
-voici|oto (tutaj)
 ça|to (potocznie)
 à côté de|obok
 au-dessus de|nad, powyżej
 au-dessous de|pod, poniżej
 ailleurs|gdzie indziej
-plusieurs|kilka
-chaque|każdy (przed rzeczownikiem)
+plusieurs|kilka (wiele)
 chacun|każdy (zaimek: każdy z nich)
-aucun|żaden
 néanmoins|niemniej jednak
-pourtant|przecież, a jednak
 cependant|jednakże
 d'abord|najpierw
-ensuite|następnie
-enfin|wreszcie, w końcu
-environ|około
-presque|prawie
 assez|dość, wystarczająco
-trop|zbyt, za dużo
 vraiment|naprawdę
 évidemment|ewidentnie, rzecz jasna
 malheureusement|niestety
@@ -59,16 +49,10 @@ parce que|ponieważ, bo
 pourquoi|dlaczego
 quoique|chociaż
 jusqu'à|aż do
-depuis|od (jakiegoś czasu)
-pendant|podczas
-hier|wczoraj
-demain|jutro
 après-demain|pojutrze
 avant-hier|przedwczoraj
 tôt|wcześnie
-tard|późno
 bientôt|wkrótce
-souvent|często
 autrefois|dawniej
 désormais|odtąd
 au revoir|do widzenia
@@ -79,22 +63,56 @@ excusez-moi|przepraszam (pana/panią)
 bien sûr|jasne, oczywiście
 quelque part|gdzieś
 nulle part|nigdzie
-partout|wszędzie
 dès que|jak tylko
 tandis que|podczas gdy
-ainsi|w ten sposób
-aussi|też, także
 plutôt|raczej
-surtout|przede wszystkim
 là-haut|tam na górze
-encore|jeszcze
-jamais|nigdy
-rien|nic
-dehors|na zewnątrz
 au fur et à mesure|stopniowo, w miarę (jak)
-devant|przed (w przestrzeni)
 là-dessus|na tym, w tej sprawie
 au-delà de|poza, ponad
 grâce à|dzięki
 à cause de|z powodu
 afin de|aby, w celu
+d'ailleurs|zresztą, poza tym
+d'habitude|zazwyczaj
+d'ici là|do tego czasu
+en fait|właściwie, w rzeczywistości
+en effet|istotnie, rzeczywiście
+de toute façon|tak czy inaczej
+tout à coup|nagle
+à la fois|jednocześnie
+au moins|przynajmniej
+au cas où|na wypadek, gdyby
+jusqu'à ce que|dopóki nie, aż
+à moins que|chyba że
+peut-être que|może (na początku zdania)
+quelques-uns|niektórzy, kilku z nich
+n'importe qui|ktokolwiek
+n'importe où|gdziekolwiek
+n'importe quand|kiedykolwiek
+n'importe comment|jakkolwiek, byle jak
+ci-dessous|poniżej (w tekście)
+ci-dessus|powyżej (w tekście)
+là-dedans|tam w środku
+quel|jaki? (r. męski)
+quelle|jaka? (r. żeński)
+quels|jacy? (r. męski, l. mn.)
+quelles|jakie? (r. żeński, l. mn.)
+lequel|który? (r. męski)
+laquelle|która? (r. żeński)
+lesquels|którzy? (l. mn.)
+celui-ci|ten tutaj (r. męski)
+celle-là|tamta (r. żeński)
+ceux-ci|ci tutaj (l. mn.)
+cet|ten (r. męski, przed samogłoską)
+quelques|parę (kilka)
+malgré|mimo, pomimo
+quant à|co do, jeśli chodzi o
+à propos|à propos, przy okazji
+près de|blisko, koło
+merci beaucoup|dziękuję bardzo
+à demain|do jutra
+bonne nuit|dobranoc
+bon appétit|smacznego
+excuse-moi|przepraszam (cię)
+je vous en prie|proszę bardzo (nie ma za co, grzecznie)
