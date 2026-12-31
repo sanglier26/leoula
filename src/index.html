@@ -108,7 +108,7 @@ footer a:hover{color:var(--ink)}
 .mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
-.mode[data-sp]{--c:#7a4fc4}
+.mode[data-sp]{--c:#7a4fc4}.mode.sptile{cursor:default}.mode.sptile::after{display:none}.spact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.spact .chip{min-height:38px;font-weight:700}.spact .chip.pri{background:var(--c);border-color:var(--c);color:#fff}
 .spl{display:grid;gap:0;margin-top:10px}.spl label{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:16px;cursor:pointer}.spl input{width:20px;height:20px;accent-color:var(--ok)}.spl b{font-weight:700}.spl span{color:var(--mut);text-align:right;font-size:14.5px}.spl .bad b{color:var(--bad)}.spl .off{opacity:.45}.spl .off b{text-decoration:line-through}
 .mbar{display:flex;height:7px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:6px}.mbar i{display:block;height:100%}.mbar .k{background:var(--ok)}.mbar .x{background:var(--bad)}
 .spbar{font-size:14px;color:var(--mut);margin:8px 0 2px}.spbar:empty{display:none}.mode .mbar{margin-top:8px}
@@ -142,7 +142,7 @@ footer a:hover{color:var(--ink)}
     <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
     <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
-    <button class="mode" id="btnSpell" data-sp="1"><strong>Trudna pisownia</strong><span id="spInfo"></span></button>
+    <div class="mode sptile" id="btnSpell" data-sp="1" role="group"><strong>Trudna pisownia</strong><span id="spInfo"></span><div class="spact"><button class="chip pri" id="spPlay">▶ Ćwicz</button><button class="chip" id="spListBtn">☰ Lista</button></div></div>
     <div class="part"><span>Nowych słów:</span><div class="chips" id="moreChips"></div></div>
   </div>
   <h3 class="sec">Trening <small>nie zmienia planu ani paska Dziś</small></h3>
@@ -800,13 +800,13 @@ let errOpt='due';const ERRX=10;
 const XN=15,HARDMIN=3,HARDN=10;
 /* Trudna pisownia: częste słowa i wyrażenia spoza słownika (bez czasowników), tylko PL → FR, bez wpływu na postępy */
 const SPELL=[["peut-être","może, być może"],["aujourd'hui","dzisiaj"],["qu'est-ce que","co (na początku pytania)"],["qu'est-ce que c'est ?","co to jest?"],["est-ce que","czy (na początku pytania)"],["n'est-ce pas ?","nieprawdaż? (prawda?)"],["s'il vous plaît","proszę (grzecznie, do pana/pani)"],["s'il te plaît","proszę (do ciebie)"],["d'accord","zgoda, w porządku"],["beaucoup","dużo"],["quelqu'un","ktoś"],["quelque chose","coś"],["quelquefois","niekiedy"],["parfois","czasami"],["toujours","zawsze"],["longtemps","długo"],["maintenant","teraz"],["déjà","już"],["très","bardzo"],["après","po, potem"],["auprès de","przy, u (kogoś)"],["où","gdzie"],["là-bas","tam (daleko)"],["voilà","oto (proszę bardzo)"],["voici","oto (tutaj)"],["ça","to (potocznie)"],["à côté de","obok"],["au-dessus de","nad, powyżej"],["au-dessous de","pod, poniżej"],["ailleurs","gdzie indziej"],["plusieurs","kilka"],["chaque","każdy (przed rzeczownikiem)"],["chacun","każdy (zaimek: każdy z nich)"],["aucun","żaden"],["néanmoins","niemniej jednak"],["pourtant","przecież, a jednak"],["cependant","jednakże"],["d'abord","najpierw"],["ensuite","następnie"],["enfin","wreszcie, w końcu"],["environ","około"],["presque","prawie"],["assez","dość, wystarczająco"],["trop","zbyt, za dużo"],["vraiment","naprawdę"],["évidemment","ewidentnie, rzecz jasna"],["malheureusement","niestety"],["heureusement","na szczęście"],["immédiatement","natychmiast"],["tout à fait","całkowicie, zupełnie tak"],["tout de suite","od razu"],["à peu près","mniej więcej"],["c'est-à-dire","to znaczy"],["quand même","mimo wszystko"],["n'importe quoi","cokolwiek (bzdury)"],["lorsque","gdy"],["puisque","skoro"],["parce que","ponieważ, bo"],["pourquoi","dlaczego"],["quoique","chociaż"],["jusqu'à","aż do"],["depuis","od (jakiegoś czasu)"],["pendant","podczas"],["hier","wczoraj"],["demain","jutro"],["après-demain","pojutrze"],["avant-hier","przedwczoraj"],["tôt","wcześnie"],["tard","późno"],["bientôt","wkrótce"],["souvent","często"],["autrefois","dawniej"],["désormais","odtąd"],["au revoir","do widzenia"],["à bientôt","do zobaczenia wkrótce"],["à tout à l'heure","do zobaczenia później (dziś)"],["de rien","nie ma za co"],["excusez-moi","przepraszam (pana/panią)"],["bien sûr","jasne, oczywiście"],["quelque part","gdzieś"],["nulle part","nigdzie"],["partout","wszędzie"],["dès que","jak tylko"],["tandis que","podczas gdy"],["ainsi","w ten sposób"],["aussi","też, także"],["plutôt","raczej"],["surtout","przede wszystkim"],["là-haut","tam na górze"],["encore","jeszcze"],["jamais","nigdy"],["rien","nic"],["dehors","na zewnątrz"],["au fur et à mesure","stopniowo, w miarę (jak)"],["devant","przed (w przestrzeni)"],["là-dessus","na tym, w tej sprawie"],["au-delà de","poza, ponad"],["grâce à","dzięki"],["à cause de","z powodu"],["afin de","aby, w celu"]];
-let spN=20;
+
 const spPx=()=>{const P=S.px||(S.px={a:{},p:{},bad:{}});P.sp=P.sp||{};P.spbad=P.spbad||{};P.spoff=P.spoff||{};return P};
 const spBar=L=>{const n=L.ok+L.bad||1;return `<div class="mbar"><i class="k" style="width:${100*L.ok/n}%"></i><i class="x" style="width:${100*L.bad/n}%"></i></div>`};
 function renderSpell(){
   const P=spPx();
   const on=SPELL.filter(([fr])=>!P.spoff[fr]).length;
-  $('spChips').innerHTML=[[20,'20'],[50,'50'],[on,`Wszystkie włączone (${on})`]].filter(([n],i)=>i===2||n<on).map(([n,l])=>`<button class="chip pri" data-spn="${n}"${on?'':' disabled'}>${l}</button>`).join('');
+  $('spChips').innerHTML=[[20,'20'],[50,'50'],[on,`Wszystkie włączone (${on})`]].filter(([n],i)=>i===2||n<on).map(([n,l])=>`<button class="chip" data-spn="${n}" aria-pressed="${(S.set.spN||20)===n}"${on?'':' disabled'}>${l}</button>`).join('');
   const L=P.splast;$('spLast').innerHTML=L?`Ostatnia sesja: ${L.ok} dobrze, ${L.bad} źle${spBar(L)}`:'';
   $('spList').innerHTML=SPELL.map(([fr,pl])=>`<label class="${P.spoff[fr]?'off':''}${P.spbad[fr]?' bad':''}"><input type="checkbox" data-sw="${esc(fr)}"${P.spoff[fr]?'':' checked'}><b>${hl(fr)}</b><span>${esc(pl)}</span></label>`).join('');
 }
@@ -851,7 +851,7 @@ function renderHome(){
    $('sentInfo').textContent=Object.keys(SENT).length?`${sp.L.length} ${plf(sp.L.length,'zdanie','zdania','zdań')}${sp.mine?' z twoich słów':''}`:'wczytuję…';$('btnSent').disabled=!sp.L.length;
    $('dictInfo').textContent=dp.length?`słuchasz i piszesz · ${dp.length} ${plf(dp.length,'słowo','słowa','słów')}`:'po pierwszej sesji dnia';$('btnDict2').disabled=!dp.length;
    $('hardInfo').textContent=hp.length?`${hp.length} ${plf(hp.length,'słowo','słowa','słów')} z ${HARDMIN}+ błędami`:'brak — świetnie!';$('btnHard').disabled=!hp.length;}
-  {const P=spPx(),on=SPELL.filter(([fr])=>!P.spoff[fr]).length,nb=Object.keys(P.spbad).filter(k=>!P.spoff[k]).length;$('spInfo').innerHTML=`${on} ${plf(on,'słowo','słowa','słów')} · PL → FR${nb?` · ${nb} do poprawy`:''}${P.splast?spBar(P.splast):''}`}
+  {const P=spPx(),on=SPELL.filter(([fr])=>!P.spoff[fr]).length,nb=Object.keys(P.spbad).filter(k=>!P.spoff[k]).length;$('spInfo').innerHTML=`${on} ${plf(on,'słowo','słowa','słów')} · PL → FR${nb?` · ${nb} do poprawy`:''}${P.splast?spBar(P.splast):''}`;$('spPlay').textContent=`▶ Ćwicz (${Math.min(S.set.spN||20,on)})`;$('spPlay').disabled=!on}
   $('campScope').textContent=S.set.top===99999?`wszystkie słowa (${p.length})`:`Top ${S.set.top}`;
   renderCats();
   drawQuick();
@@ -906,9 +906,9 @@ async function startS(mode,list){
   start(mode,list);
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
-$('btnSpell').onclick=()=>show('spell');$('spBack').onclick=()=>show('play');
+$('spPlay').onclick=()=>{if(!SPELL.some(([fr])=>!spPx().spoff[fr]))return;startS('xspell')};$('spListBtn').onclick=()=>show('spell');$('spBack').onclick=()=>show('play');
 $('spList').onchange=e=>{const c=e.target.closest('[data-sw]');if(!c)return;const P=spPx(),fr=c.dataset.sw;if(c.checked)delete P.spoff[fr];else P.spoff[fr]=1;save();renderSpell()};
-$('spChips').onclick=e=>{const b=e.target.closest('[data-spn]');if(!b)return;spN=+b.dataset.spn;show('play');startS('xspell')};
+$('spChips').onclick=e=>{const b=e.target.closest('[data-spn]');if(!b)return;S.set.spN=+b.dataset.spn;save();show('play');startS('xspell')};
 $('moreChips').onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;S.set.moreN=+b.dataset.mn;save();renderHome()};
 $('vaChips').onclick=e=>{const b=e.target.closest('[data-vn]');if(!b)return;S.set.vaN=+b.dataset.vn;save();renderHome()};
 $('gLenChips').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;const v=b.dataset.gl;S.set.gLen=v[0]==='t'?v:+v;save();renderHome()};
@@ -970,7 +970,7 @@ function start(mode,list){
   else if(mode==='xsent'){const sp=sentPool();Q=shuffle(sp.L).slice(0,XN).map(e=>({k:'sx',e,s:SENT[e.w]}))}
   else if(mode==='xspell'){const P=spPx(),L=SPELL.map(([fr,pl])=>({k:'sp',e:{w:fr,t:pl,g:'',c:''},s:[fr,pl]}));
     const bad=shuffle(L.filter(x=>P.spbad[x.s[0]]&&!P.spoff[x.s[0]])),rest=shuffle(L.filter(x=>!P.spbad[x.s[0]])).sort((a,b)=>(P.sp[a.s[0]]||0)-(P.sp[b.s[0]]||0));
-    Q=shuffle([...bad,...rest].filter(x=>!P.spoff[x.s[0]]).slice(0,spN))}
+    Q=shuffle([...bad,...rest].filter(x=>!P.spoff[x.s[0]]).slice(0,S.set.spN||20))}
   else if(mode==='xdict')Q=shuffle(dictPool()).slice(0,XN).map(e=>({k:'dx',e}));
   else if(mode==='xhard')Q=weave([],hardPool().slice(0,HARDN));
   else if(mode==='tcat'){
