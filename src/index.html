@@ -1050,7 +1050,7 @@ function next(){
     showUI('v');
     const fr=cur.k==='a';
     $('wPl').innerHTML=`<span class="dir">${fr?'FR → PL':'PL → FR'}</span>${cur.retry?' · ↻':''}`;
-    $('word').innerHTML=fr?hl(frForm(e)):esc(e.t);
+    $('word').innerHTML=fr?hl(frForm(e)):esc(e.t);if(fr)$('word').classList.add(e.g);
     if(!fr)$('fb').innerHTML=plHint(e);
     const a=$('ans');a.value='';a.classList.remove('done');a.lang=fr?'pl':'fr';
     a.placeholder=fr?'po polsku…':'po francusku, z rodzajnikiem…';
@@ -1096,6 +1096,7 @@ function answer(g){
   const gsl=stepLine(gb0,s.b,s.d,ok,!!cur.retry,true,4);
   const tm=$('tM'),tf=$('tF'),right=e.g==='m'?tm:tf,picked=g==='m'?tm:tf;
   right.classList.add('right');if(!ok)picked.classList.add('wrong');
+  $('word').classList.add(e.g);
   (e.g==='m'?tf:tm).classList.add('dim');
   $('card').className='card '+(ok?'okc pop':'badc shake');
   const r=ruleFor(e.w);
@@ -1206,7 +1207,7 @@ function check(idk){
   updBar();
   if(res.ok&&fast&&!res.note){$('fb').innerHTML=`<div class="verdict ok">Dobrze!</div>${fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div>`}`;fitWord();timer=setTimeout(next,1300);return}
   const verdict=res.soft?'Prawie — popraw akcenty':res.ok?(res.note?'Dobrze, ale…':'Dobrze!'):idk?'Zapamiętaj:':res.gender?'Dobre słowo, zły rodzaj':'Niestety nie';
-  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub">${hl(frForm(e))}</div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}${res.soft?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}`;
+  const ans=fr?`<div class="tr" style="font-size:20px">${esc(e.t)}</div><div class="sub"><b class="${e.g}">${hl(frForm(e))}</b></div>`:`<div class="art ${e.g}">${hl(frForm(e))}</div><div class="sub">${hl(e.po?'':[A.sing,A.plur].filter(x=>x!==frForm(e)).join(' · '))}</div>${!res.ok||res.note?accLegend(frForm(e)):''}${res.soft?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}`;
   const sl=sess.extra?'':res.soft?`<div class="step warn"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Nie zaliczone, poziom bez zmian · wróci za chwilę</div>`:cur.soft&&res.ok?`<div class="step"><span class="dots">${dots(Math.min(undo.d.b,VMAST),VMAST)}</span> Akcenty poprawione · kolejny krok jutro</div>`:stepLine(undo.prev.b,undo.d.b,undo.d.d,res.ok,undo.wasRetry,undo.moved,VMAST,undo.prev.t>=dayEnd()-DAY);
   $('fb').innerHTML=`<div class="verdict ${res.ok?'ok':res.soft?'warn':'bad'}">${verdict}</div>${ans}${res.note?`<span class="note2">${esc(res.note)}</span>`:''}${sl}${!res.ok&&!idk&&!res.soft?`<div class="yours">Twoja odpowiedź: <s>${esc(inp)}</s></div>${sess.extra?'':'<button class="ovr" id="ovr">Uznaj moją odpowiedź</button>'}`:''}`;
   if($('ovr'))$('ovr').onclick=override;
