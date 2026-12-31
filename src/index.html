@@ -108,6 +108,10 @@ footer a:hover{color:var(--ink)}
 .mode em{font-style:normal;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
+.mode[data-sp]{--c:#7a4fc4}
+.spl{display:grid;gap:0;margin-top:10px}.spl label{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:16px;cursor:pointer}.spl input{width:20px;height:20px;accent-color:var(--ok)}.spl b{font-weight:700}.spl span{color:var(--mut);text-align:right;font-size:14.5px}.spl .bad b{color:var(--bad)}.spl .off{opacity:.45}.spl .off b{text-decoration:line-through}
+.mbar{display:flex;height:7px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:6px}.mbar i{display:block;height:100%}.mbar .k{background:var(--ok)}.mbar .x{background:var(--bad)}
+.spbar{font-size:14px;color:var(--mut);margin:8px 0 2px}.spbar:empty{display:none}.mode .mbar{margin-top:8px}
 .mode[data-mode=xsent]{--c:#5b5fc7}.mode[data-mode=xdict]{--c:#2b8a9e}.mode[data-mode=xhard]{--c:#a0436b}
 .word.sent{font-weight:600;letter-spacing:0;line-height:1.3}.word.sent .gap{display:inline-block;min-width:3.2em;border-bottom:3px solid currentColor;margin:0 .1em}.word .hit{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 .dxb{display:inline-flex;gap:10px;align-items:center}.dxb button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 18px;font-size:30px;line-height:1;color:var(--ink)}.dxb button.sl{font-size:15px;font-weight:700}
@@ -138,6 +142,7 @@ footer a:hover{color:var(--ink)}
     <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
     <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
+    <button class="mode" id="btnSpell" data-sp="1"><strong>Trudna pisownia</strong><span id="spInfo"></span></button>
     <div class="part"><span>Nowych słów:</span><div class="chips" id="moreChips"></div></div>
   </div>
   <h3 class="sec">Trening <small>nie zmienia planu ani paska Dziś</small></h3>
@@ -385,6 +390,13 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   </div>
   <div class="dl" id="dlist"></div>
   <button class="more hide" id="dmore">Pokaż więcej</button>
+</section>
+<section id="spell" class="dc hide">
+  <button class="btn" id="spBack" style="margin-bottom:12px">← Wróć</button>
+  <h2>Trudna pisownia</h2>
+  <div class="part" style="margin:6px 0 4px"><span>Odpytaj PL → FR:</span><div class="chips" id="spChips"></div></div>
+  <div class="spbar" id="spLast"></div>
+  <div class="spl" id="spList"></div>
 </section>
 <section id="learn" class="dc hide">
   <div class="chips lsub" id="lSub"><button class="chip" data-ls="g" aria-pressed="true">Rodzaj po końcówce</button><button class="chip" data-ls="pl" aria-pressed="false">Liczba mnoga</button></div>
@@ -762,9 +774,9 @@ let tab='play';
 function show(t){
   tab=t;
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  for(const id of['home','play','sum','stats','dict','learn','set'])$(id).classList.add('hide');
+  for(const id of['home','play','sum','stats','dict','learn','set','spell'])$(id).classList.add('hide');
   if(t==='play'){ $(sess?(sess.ended?'sum':'play'):'home').classList.remove('hide'); if(!sess)renderHome(); }
-  else{$(t).classList.remove('hide');({stats:renderStats,dict:renderDict,learn:renderLearn,set:renderSet})[t]()}
+  else{$(t).classList.remove('hide');({stats:renderStats,dict:renderDict,learn:renderLearn,set:renderSet,spell:renderSpell})[t]()}
   updLayout();
   window.scrollTo(0,0);
 }
@@ -786,6 +798,18 @@ const powt=n=>plf(n,'powtórka','powtórki','powtórek');
 let errOpt='due';const ERRX=10;
 /* Dodatki: zdania z luką, dyktando, trudne słowa — bez wpływu na powtórki, paski i statystyki */
 const XN=15,HARDMIN=3,HARDN=10;
+/* Trudna pisownia: częste słowa i wyrażenia spoza słownika (bez czasowników), tylko PL → FR, bez wpływu na postępy */
+const SPELL=[["peut-être","może, być może"],["aujourd'hui","dzisiaj"],["qu'est-ce que","co (na początku pytania)"],["qu'est-ce que c'est ?","co to jest?"],["est-ce que","czy (na początku pytania)"],["n'est-ce pas ?","nieprawdaż? (prawda?)"],["s'il vous plaît","proszę (grzecznie, do pana/pani)"],["s'il te plaît","proszę (do ciebie)"],["d'accord","zgoda, w porządku"],["beaucoup","dużo"],["quelqu'un","ktoś"],["quelque chose","coś"],["quelquefois","niekiedy"],["parfois","czasami"],["toujours","zawsze"],["longtemps","długo"],["maintenant","teraz"],["déjà","już"],["très","bardzo"],["après","po, potem"],["auprès de","przy, u (kogoś)"],["où","gdzie"],["là-bas","tam (daleko)"],["voilà","oto (proszę bardzo)"],["voici","oto (tutaj)"],["ça","to (potocznie)"],["à côté de","obok"],["au-dessus de","nad, powyżej"],["au-dessous de","pod, poniżej"],["ailleurs","gdzie indziej"],["plusieurs","kilka"],["chaque","każdy (przed rzeczownikiem)"],["chacun","każdy (zaimek: każdy z nich)"],["aucun","żaden"],["néanmoins","niemniej jednak"],["pourtant","przecież, a jednak"],["cependant","jednakże"],["d'abord","najpierw"],["ensuite","następnie"],["enfin","wreszcie, w końcu"],["environ","około"],["presque","prawie"],["assez","dość, wystarczająco"],["trop","zbyt, za dużo"],["vraiment","naprawdę"],["évidemment","ewidentnie, rzecz jasna"],["malheureusement","niestety"],["heureusement","na szczęście"],["immédiatement","natychmiast"],["tout à fait","całkowicie, zupełnie tak"],["tout de suite","od razu"],["à peu près","mniej więcej"],["c'est-à-dire","to znaczy"],["quand même","mimo wszystko"],["n'importe quoi","cokolwiek (bzdury)"],["lorsque","gdy"],["puisque","skoro"],["parce que","ponieważ, bo"],["pourquoi","dlaczego"],["quoique","chociaż"],["jusqu'à","aż do"],["depuis","od (jakiegoś czasu)"],["pendant","podczas"],["hier","wczoraj"],["demain","jutro"],["après-demain","pojutrze"],["avant-hier","przedwczoraj"],["tôt","wcześnie"],["tard","późno"],["bientôt","wkrótce"],["souvent","często"],["autrefois","dawniej"],["désormais","odtąd"],["au revoir","do widzenia"],["à bientôt","do zobaczenia wkrótce"],["à tout à l'heure","do zobaczenia później (dziś)"],["de rien","nie ma za co"],["excusez-moi","przepraszam (pana/panią)"],["bien sûr","jasne, oczywiście"],["quelque part","gdzieś"],["nulle part","nigdzie"],["partout","wszędzie"],["dès que","jak tylko"],["tandis que","podczas gdy"],["ainsi","w ten sposób"],["aussi","też, także"],["plutôt","raczej"],["surtout","przede wszystkim"],["là-haut","tam na górze"],["encore","jeszcze"],["jamais","nigdy"],["rien","nic"],["dehors","na zewnątrz"],["au fur et à mesure","stopniowo, w miarę (jak)"],["devant","przed (w przestrzeni)"],["là-dessus","na tym, w tej sprawie"],["au-delà de","poza, ponad"],["grâce à","dzięki"],["à cause de","z powodu"],["afin de","aby, w celu"]];
+let spN=20;
+const spPx=()=>{const P=S.px||(S.px={a:{},p:{},bad:{}});P.sp=P.sp||{};P.spbad=P.spbad||{};P.spoff=P.spoff||{};return P};
+const spBar=L=>{const n=L.ok+L.bad||1;return `<div class="mbar"><i class="k" style="width:${100*L.ok/n}%"></i><i class="x" style="width:${100*L.bad/n}%"></i></div>`};
+function renderSpell(){
+  const P=spPx();
+  const on=SPELL.filter(([fr])=>!P.spoff[fr]).length;
+  $('spChips').innerHTML=[[20,'20'],[50,'50'],[on,`Wszystkie włączone (${on})`]].filter(([n],i)=>i===2||n<on).map(([n,l])=>`<button class="chip pri" data-spn="${n}"${on?'':' disabled'}>${l}</button>`).join('');
+  const L=P.splast;$('spLast').innerHTML=L?`Ostatnia sesja: ${L.ok} dobrze, ${L.bad} źle${spBar(L)}`:'';
+  $('spList').innerHTML=SPELL.map(([fr,pl])=>`<label class="${P.spoff[fr]?'off':''}${P.spbad[fr]?' bad':''}"><input type="checkbox" data-sw="${esc(fr)}"${P.spoff[fr]?'':' checked'}><b>${hl(fr)}</b><span>${esc(pl)}</span></label>`).join('');
+}
 const sentPool=()=>{const all=Object.keys(SENT).filter(w=>BY[w]).map(w=>BY[w]),mine=all.filter(e=>vs(e.w));return mine.length>=5?{L:mine,mine:true}:{L:all,mine:false}};
 const dictPool=()=>W.filter(e=>vs(e.w));
 const hardPool=()=>W.filter(e=>errOf(e.w)>=HARDMIN).sort((a,b)=>errOf(b.w)-errOf(a.w));
@@ -827,6 +851,7 @@ function renderHome(){
    $('sentInfo').textContent=Object.keys(SENT).length?`${sp.L.length} ${plf(sp.L.length,'zdanie','zdania','zdań')}${sp.mine?' z twoich słów':''}`:'wczytuję…';$('btnSent').disabled=!sp.L.length;
    $('dictInfo').textContent=dp.length?`słuchasz i piszesz · ${dp.length} ${plf(dp.length,'słowo','słowa','słów')}`:'po pierwszej sesji dnia';$('btnDict2').disabled=!dp.length;
    $('hardInfo').textContent=hp.length?`${hp.length} ${plf(hp.length,'słowo','słowa','słów')} z ${HARDMIN}+ błędami`:'brak — świetnie!';$('btnHard').disabled=!hp.length;}
+  {const P=spPx(),on=SPELL.filter(([fr])=>!P.spoff[fr]).length,nb=Object.keys(P.spbad).filter(k=>!P.spoff[k]).length;$('spInfo').innerHTML=`${on} ${plf(on,'słowo','słowa','słów')} · PL → FR${nb?` · ${nb} do poprawy`:''}${P.splast?spBar(P.splast):''}`}
   $('campScope').textContent=S.set.top===99999?`wszystkie słowa (${p.length})`:`Top ${S.set.top}`;
   renderCats();
   drawQuick();
@@ -881,6 +906,9 @@ async function startS(mode,list){
   start(mode,list);
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
+$('btnSpell').onclick=()=>show('spell');$('spBack').onclick=()=>show('play');
+$('spList').onchange=e=>{const c=e.target.closest('[data-sw]');if(!c)return;const P=spPx(),fr=c.dataset.sw;if(c.checked)delete P.spoff[fr];else P.spoff[fr]=1;save();renderSpell()};
+$('spChips').onclick=e=>{const b=e.target.closest('[data-spn]');if(!b)return;spN=+b.dataset.spn;show('play');startS('xspell')};
 $('moreChips').onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;S.set.moreN=+b.dataset.mn;save();renderHome()};
 $('vaChips').onclick=e=>{const b=e.target.closest('[data-vn]');if(!b)return;S.set.vaN=+b.dataset.vn;save();renderHome()};
 $('gLenChips').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;const v=b.dataset.gl;S.set.gLen=v[0]==='t'?v:+v;save();renderHome()};
@@ -940,6 +968,9 @@ function start(mode,list){
       Q=base.slice(0,L).map(e=>gItem(e,mode))}
   }
   else if(mode==='xsent'){const sp=sentPool();Q=shuffle(sp.L).slice(0,XN).map(e=>({k:'sx',e,s:SENT[e.w]}))}
+  else if(mode==='xspell'){const P=spPx(),L=SPELL.map(([fr,pl])=>({k:'sp',e:{w:fr,t:pl,g:'',c:''},s:[fr,pl]}));
+    const bad=shuffle(L.filter(x=>P.spbad[x.s[0]]&&!P.spoff[x.s[0]])),rest=shuffle(L.filter(x=>!P.spbad[x.s[0]])).sort((a,b)=>(P.sp[a.s[0]]||0)-(P.sp[b.s[0]]||0));
+    Q=shuffle([...bad,...rest].filter(x=>!P.spoff[x.s[0]]).slice(0,spN))}
   else if(mode==='xdict')Q=shuffle(dictPool()).slice(0,XN).map(e=>({k:'dx',e}));
   else if(mode==='xhard')Q=weave([],hardPool().slice(0,HARDN));
   else if(mode==='tcat'){
@@ -1023,6 +1054,14 @@ function next(){
     $('accBar').innerHTML=need.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');$('accBar').classList.toggle('hide',!need.length);$('vbtn').classList.add('hide');
     a.focus({preventScroll:true});
     speak(frForm(e));
+  }else if(cur.k==='sp'){
+    showUI('v');$('wCat').textContent='';
+    $('wPl').innerHTML=`<span class="dir">Trudna pisownia · PL → FR</span>${cur.retry?' · ↻':''}`;
+    $('word').textContent=cur.s[1];
+    const a=$('ans');a.value='';a.classList.remove('done');a.lang='fr';a.placeholder='po francusku…';
+    $('accBar').innerHTML=ACC.map(c=>`<button type="button" class="${ACT(c)}" data-c="${c}">${c}</button>`).join('');
+    $('chk').disabled=$('idk').disabled=false;$('vbtn').classList.remove('hide');$('accBar').classList.remove('hide');
+    a.focus({preventScroll:true});if(S.set.layout==='compact')window.scrollTo(0,0);
   }else if(cur.k==='sx'||cur.k==='dx'){
     showUI('v');
     const sx=cur.k==='sx';
@@ -1142,6 +1181,27 @@ function xCheck(idk){
   fitWord();$('next').classList.remove('hide');
   if(ok)autoNext(sx?2600:1500);
 }
+function spCheck(idk){
+  const fr=cur.s[0],inp=$('ans').value;
+  if(!idk&&!inp.trim()){$('ans').focus();return}
+  answered=true;
+  const nn=v=>String(v).toLowerCase().replace(/[’`´]/g,"'").replace(/[?!.]/g,'').replace(/\s+/g,' ').trim();
+  const bare=v=>deacc(nn(v)).replace(/[\s'-]/g,'');
+  const n=nn(inp),w=nn(fr),ok=!idk&&n===w,soft=!idk&&!ok&&bare(n)===bare(w);
+  const why=[];if(soft){const sep=v=>v.replace(/[^\s'-]/g,''),cnt=(v,c)=>(v.split(c).length-1);
+    if(deacc(n).replace(/[\s'-]/g,'')===deacc(w).replace(/[\s'-]/g,'')&&n.replace(/[\s'-]/g,'')!==w.replace(/[\s'-]/g,''))why.push('akcenty');
+    if(cnt(n,'-')!==cnt(w,'-'))why.push('łącznik');if(cnt(n,"'")!==cnt(w,"'"))why.push('apostrof');if(cnt(n,' ')!==cnt(w,' ')&&cnt(n,'-')===cnt(w,'-'))why.push('odstępy')}
+  const P=spPx();P.sp[fr]=now();if(ok&&!cur.retry)delete P.spbad[fr];else if(!ok)P.spbad[fr]=1;
+  if(!ok)sess.Q.splice(Math.min(sess.Q.length,2+rnd(3)),0,{...cur,retry:true});
+  sessCount(ok,fr,'sp');save();
+  $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
+  $('card').className='card '+(ok?'okc pop':soft?'warnc':'badc'+(idk?'':' shake'));updBar();
+  $('word').innerHTML=hl(fr);speak(fr,true);
+  const verdict=ok?'Dobrze!':soft?`Prawie — popraw: ${why.join(', ')||'pisownię'}`:idk?'Zapamiętaj:':'Niestety nie';
+  $('fb').innerHTML=`<div class="verdict ${ok?'ok':soft?'warn':'bad'}">${verdict}</div><div class="tr" style="font-size:17px">${esc(cur.s[1])}</div>${!ok&&!idk?`<div class="yours">Twoja odpowiedź: <s>${hl(inp)}</s></div>`:''}${!ok?accLegend(fr):''}`;
+  fitWord();$('next').classList.remove('hide');
+  if(ok)autoNext(1500);
+}
 function plCheck(idk){
   const e=cur.e,inp=$('ans').value;
   if(!idk&&!inp.trim()){$('ans').focus();return}
@@ -1190,6 +1250,7 @@ function vScore(item,ok,soft,g){
 function check(idk){
   if(!answered&&cur&&cur.k==='pl'){plCheck(idk);return}
   if(!answered&&cur&&(cur.k==='sx'||cur.k==='dx')){xCheck(idk);return}
+  if(!answered&&cur&&cur.k==='sp'){spCheck(idk);return}
   if(answered||!cur||(cur.k!=='a'&&cur.k!=='p'))return;
   const inp=$('ans').value;
   if(!idk&&!inp.trim()){$('ans').focus();return}
@@ -1257,7 +1318,7 @@ $('ans').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault(
 $('accBar').addEventListener('pointerdown',ev=>{if(ev.target.closest('[data-c]'))ev.preventDefault()});
 /* przyciski pod polem odpowiedzi nie zabierają mu fokusu — klawiatura zostaje otwarta */
 let lockedVal='';
-for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro'||cur.k==='pl'||cur.k==='sx'||cur.k==='dx')&&document.activeElement===$('ans'))ev.preventDefault()});
+for(const id of['chk','idk','next','iGo','iKnow'])$(id).addEventListener('pointerdown',ev=>{if(cur&&(cur.k==='a'||cur.k==='p'||cur.k==='intro'||cur.k==='pl'||cur.k==='sx'||cur.k==='dx'||cur.k==='sp')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('word').addEventListener('click',()=>{if(cur&&(cur.k==='intro'||cur.k==='g'||cur.k==='a'||cur.k==='pl'))speak(cur.k==='g'&&cur.pl?cur.e.p:frForm(cur.e))});
 $('fb').addEventListener('pointerdown',ev=>{if(ev.target.closest('#ovr')&&document.activeElement===$('ans'))ev.preventDefault()});
 $('ans').addEventListener('beforeinput',ev=>{if(answered)ev.preventDefault()});
@@ -1280,9 +1341,11 @@ function finish(){
   clearInterval(clock);clearTimeout(timer);
   sess.ended=true;
   const n=sess.ok+sess.bad,pct=n?Math.round(100*sess.ok/n):0;
+  if(sess.mode==='xspell'&&n){spPx().splast={ok:sess.ok,bad:sess.bad,t:now()};save()}
   let rec='';
   if(sess.timed&&sess.left<=0){const k='g'+sess.timed;if(sess.ok>(S.best[k]||0)){S.best[k]=sess.ok;rec='<p><b style="color:var(--ok)">Nowy rekord!</b></p>';dirty=true}save()}
-  const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w],ks:[...ks]}));
+  const spM=Object.fromEntries(SPELL);
+  const mist=[...sess.mist.entries()].map(([w,ks])=>({e:BY[w]||{w,t:spM[w]||'',g:'',sp:1},ks:[...ks]}));
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),D=dayPlan(p0),revN=D.rp+D.left.length,dayN=revN+3*D.np,partL=(S.set.part||1)<1;
   const againMode=sess.mode==='tcat'?(W.some(e=>e.c===sess.cat)?'tcat':null):sess.mode==='vrev'?(revN?'vrev':null):vocMode?(dayN?'vday':(D.fresh?'vmore':null)):sess.mode;
@@ -1306,7 +1369,7 @@ function finish(){
   $('sum').innerHTML=`<h2>${title}</h2>
   <div class="big">${sess.timed?sess.ok:pct+'%'}</div>
   <p>${sess.timed?`poprawnych w ${sess.timed} s · ${sess.bad} źle · rekord ${S.best['g'+sess.timed]||0}`:`${sess.ok} dobrze, ${sess.bad} źle`}</p>${rec}${prog}
-  ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
+  ${mist.length?`<div class="mist">${mist.map(({e})=>`<div><span class="${e.g}"><b>${e.sp?hl(e.w):esc(frForm(e))}</b></span><span style="color:var(--mut)">${esc(e.t)}</span></div>`).join('')}</div>`:(n?'<p style="margin:18px 0">Bez ani jednego błędu.</p>':'')}
   <div class="btns">
     ${mist.length&&!sess.extra?'<button class="btn pri" id="sMist">Przećwicz te błędy jeszcze raz</button>':''}
     ${againMode?`<button class="btn ${mist.length?'':'pri'}" id="sAgain">${againLabel}</button>`:''}
