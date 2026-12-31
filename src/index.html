@@ -138,11 +138,13 @@ footer a:hover{color:var(--ink)}
     <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
     <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
+    <div class="part"><span>Nowych słów:</span><div class="chips" id="moreChips"></div></div>
   </div>
   <h3 class="sec">Trening <small>nie zmienia planu ani paska Dziś</small></h3>
   <div class="modes">
     <button class="mode" data-mode="va" id="btnVa"><strong>FR → PL</strong><span id="vaInfo"></span></button>
     <button class="mode" data-mode="vp" id="btnVp"><strong>PL → FR</strong><span id="vpInfo"></span></button>
+    <div class="part"><span>FR → PL, PL → FR:</span><div class="chips" id="vaChips"></div></div>
     <button class="mode" data-mode="g" id="btnG"><strong>Le ou la ?</strong><span id="gInfo"></span></button>
     <button class="mode" data-mode="plural" id="btnPl"><strong>Liczba mnoga</strong><span id="plInfo"></span></button>
     <div class="part"><span>Le ou la:</span><div class="chips" id="gLenChips"></div></div>
@@ -426,7 +428,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
   <div class="opt" id="retRow"><label class="t">Docelowe zapamiętanie (FSRS)</label><div class="seg" id="sRet"></div><div class="note">Wyżej = pewniej pamiętasz, ale więcej powtórek dziennie.</div></div>
   <div class="opt" id="npdRow"><label class="t">Nowe słowa dziennie</label><div class="seg" id="sNpd"></div></div>
   <div class="opt"><label class="t">Kolejność nowych słów</label><div class="seg" id="sOrder"></div></div>
-  <div class="opt"><label class="t">Długość ćwiczeń FR → PL, PL → FR, Liczba mnoga</label><div class="seg" id="sLen"></div></div>
+  <div class="opt"><label class="t">Długość ćwiczenia Liczba mnoga</label><div class="seg" id="sLen"></div></div>
   <div class="opt"><label class="t">Rodzajnik przy słowie</label><div class="seg" id="sTiles"></div></div>
   <h3>Rodzaj (le / la)</h3>
   <div class="opt"><label class="t">Liczba mnoga</label><div class="seg" id="sPlural"></div></div>
@@ -517,7 +519,7 @@ const accLegend=s=>{const seen=[...new Set((s.toLowerCase().match(ACRE)||[]))];r
 const cpNorm=s=>String(s).toLowerCase().replace(/[’`´]/g,"'").replace(/\s+/g,' ').replace(/' /g,"'").trim();
 const stripAcc=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/æ/g,'ae');
 const KEY='leoula_v1';
-const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,algo:'fsrs',ret:.93,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
+const DEF=()=>({v:1,w:{},voc:{},days:{},best:{run:0,t60:0},set:{tr:true,auto:true,part:1,gLen:50,moreN:10,vaN:50,algo:'fsrs',ret:.93,voice:'',rate:.9,speed:'std',layout:'std',tiles:'le',plural:'never',speak:true,len:20,npd:10,vorder:'freq',top:99999,cats:[]}});
 let S=DEF();
 const H=window.claude?.hot;
 
@@ -802,9 +804,11 @@ function renderHome(){
   $('vdayInfo').textContent=vc?`${D.rp}${part?'/'+D.rRem:''} ${powt(part?D.rRem:D.rp)} + ${D.np}${part?'/'+D.nRem:''} ${plf(part?D.nRem:D.np,'nowe','nowe','nowych')} · ${vc} ${kart(vc)}`:'Na dziś wszystko zrobione 🎉';
   document.querySelector('[data-mode=vday]').disabled=!vc;
   $('partChips').innerHTML=PARTS.map(([f,l])=>`<button class="chip" data-part="${f}" aria-pressed="${Math.abs((S.set.part||1)-f)<.01}">${l} (${f>=1?D.rRem:Math.min(D.rRem,Math.ceil(D.rTot*f))})</button>`).join('');
-  const mn=Math.min(npdEff(),D.fresh);
+  const mn=Math.min(S.set.moreN||10,D.fresh);
+  $('moreChips').innerHTML=[10,20,30].map(n=>`<button class="chip" data-mn="${n}" aria-pressed="${(S.set.moreN||10)===n}">${n}</button>`).join('');
   $('moreInfo').textContent=mn?`+${mn} ${nowych(mn)} · ${3*mn} ${kart(3*mn)}`:'wszystkie słowa już w nauce';
   $('btnMore').disabled=!mn;
+  $('vaChips').innerHTML=[[50,'50'],[100,'100'],[0,`Wszystkie (${learning})`]].map(([n,l])=>`<button class="chip" data-vn="${n}" aria-pressed="${(S.set.vaN??50)===n}">${l}</button>`).join('');
   for(const[k,id,inf]of[['a','btnVa','vaInfo'],['p','btnVp','vpInfo']]){const n=vDue(p,[k]).length;$(id).disabled=!learning;$(inf).textContent=learning?(n?`${n} do powtórki`:`${learning} słów w nauce`):''}
   const erDue=er.filter(x=>x.due).length,erNext=er.length&&!erDue?Math.min(...er.map(x=>x.d)):0;
   $('errInfo').textContent=er.length?`${er.length} do poprawy · `+(erDue?`${erDue} na dziś`:`na dziś zrobione, następny krok ${whenTxt(erNext)}`):'brak błędów 🎉';
@@ -877,6 +881,8 @@ async function startS(mode,list){
   start(mode,list);
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startS(b.dataset.mode));
+$('moreChips').onclick=e=>{const b=e.target.closest('[data-mn]');if(!b)return;S.set.moreN=+b.dataset.mn;save();renderHome()};
+$('vaChips').onclick=e=>{const b=e.target.closest('[data-vn]');if(!b)return;S.set.vaN=+b.dataset.vn;save();renderHome()};
 $('gLenChips').onclick=e=>{const b=e.target.closest('[data-gl]');if(!b)return;const v=b.dataset.gl;S.set.gLen=v[0]==='t'?v:+v;save();renderHome()};
 $('partChips').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;S.set.part=+b.dataset.part;save();renderHome()};
 $('errChips').onclick=e=>{const b=e.target.closest('[data-err]');if(!b)return;errOpt=b.dataset.err;startS('errors')};
@@ -916,12 +922,14 @@ function start(mode,list){
     const D=dayPlan(p),rv=shuffle([...D.left,...D.rev.slice(0,D.rp)].map(({k,e})=>({k,e})));
     Q=mode==='vrev'?rv:weave(rv,freshList(p).slice(0,D.np));
   }
-  else if(mode==='vmore')Q=weave([],freshList(p).slice(0,npdEff()));
+  else if(mode==='vmore')Q=weave([],freshList(p).slice(0,S.set.moreN||10));
   else if(mode==='va'||mode==='vp'){
     const k=mode==='va'?'a':'p';
-    const due=vDue(p,[k]).slice(0,S.set.len).map(x=>x.e);
-    const rest=shuffle(p.filter(e=>vs(e.w)&&!due.includes(e))).slice(0,Math.max(0,S.set.len-due.length));
-    Q=shuffle([...due,...rest]).map(e=>({k,e}));
+    /* rotacja: najpierw słowa, na których był błąd w tym ćwiczeniu, potem wymagalne, potem najdawniej ćwiczone (nigdy — pierwsze) */
+    const PX=S.px||(S.px={a:{},p:{},bad:{}}),L=p.filter(e=>vs(e.w)),N=(S.set.vaN??50)||L.length;
+    const bad=shuffle(L.filter(e=>PX.bad[e.w+'|'+k])),dueS=new Set(vDue(p,[k]).map(x=>x.e.w)),due=shuffle(L.filter(e=>dueS.has(e.w)&&!PX.bad[e.w+'|'+k]));
+    const used=new Set([...bad,...due].map(e=>e.w)),rest=shuffle(L.filter(e=>!used.has(e.w))).sort((a,b)=>(PX[k][a.w]||0)-(PX[k][b.w]||0));
+    Q=shuffle([...bad,...due,...rest].slice(0,N)).map(e=>({k,e}));
   }
   else if(mode==='errors'){const er=errItems(p),du=er.filter(x=>x.due),rest=er.filter(x=>!x.due);Q=[...shuffle(du),...(errOpt==='all'?shuffle(rest):errOpt==='plus'||!du.length?shuffle(rest).slice(0,ERRX):[])].map(x=>x.k==='g'?gItem(x.e,'g'):{k:x.k,e:x.e})}
   else if(mode==='g'){
@@ -1189,6 +1197,7 @@ function check(idk){
   const res=idk?{ok:false}:fr?checkPL(inp,e):checkFR(inp,e);
   const easy=res.ok&&!res.note&&!cur.retry&&(now()-(cur.ts||0))<3500+120*frForm(e).length;
   undo=vScore(cur,res.ok,res.soft,res.note?2:easy?4:3);
+  if(sess.mode==='va'||sess.mode==='vp'){const PX=S.px||(S.px={a:{},p:{},bad:{}}),key=e.w+'|'+cur.k;PX[cur.k][e.w]=now();if(res.ok&&!cur.retry)delete PX.bad[key];else if(!res.ok)PX.bad[key]=1}
   $('ans').classList.add('done');lockedVal=inp;$('chk').disabled=$('idk').disabled=true;$('vbtn').classList.add('hide');$('accBar').classList.add('hide');
   $('card').className='card '+(res.ok?'okc pop':res.soft?'warnc':'badc'+(idk?'':' shake'));
   const A=arts(e);
@@ -1209,6 +1218,7 @@ function override(){
   if(!undo)return;
   const u=undo;undo=null;
   const s=vs(u.e.w);s[u.k]={...u.prev};
+  if(S.px&&(sess.mode==='va'||sess.mode==='vp'))delete S.px.bad[u.e.w+'|'+u.k];
   if(u.ins){const i=sess.Q.indexOf(u.ins);if(i>=0)sess.Q.splice(i,1)}
   const D=day();D.n--;sess.bad--;
   const m=sess.mist.get(u.e.w);if(m){m.delete(u.k);if(!m.size)sess.mist.delete(u.e.w)}
@@ -1275,7 +1285,7 @@ function finish(){
   const vocMode=sess.mode==='vday'||sess.mode==='vmore'||sess.mode==='custom';
   const p0=pool(),D=dayPlan(p0),revN=D.rp+D.left.length,dayN=revN+3*D.np,partL=(S.set.part||1)<1;
   const againMode=sess.mode==='tcat'?(W.some(e=>e.c===sess.cat)?'tcat':null):sess.mode==='vrev'?(revN?'vrev':null):vocMode?(dayN?'vday':(D.fresh?'vmore':null)):sess.mode;
-  const mN=Math.min(npdEff(),D.fresh),mC=3*mN;
+  const mN=Math.min(S.set.moreN||10,D.fresh),mC=3*mN;
   const nm=(n)=>partL&&(sess.mode==='vrev'?D.rRem>D.rp:(D.rRem>D.rp||D.nRem>D.np))?'Następna część':'Reszta na dziś';
   const againLabel=againMode==='vrev'?`${nm()} (${revN} ${powt(revN)})`:againMode==='vday'?`${nm()} (${dayN} ${kart(dayN)})`:againMode==='vmore'?`Poćwicz więcej (+${mN} ${nowych(mN)} · ${mC} ${kart(mC)})`:againMode==='errors'?(errItems(p0).some(x=>x.due)?'Jeszcze raz':'Przećwicz dodatkowo (bez zmiany terminów)'):'Jeszcze raz';
   const title=sess.timed&&sess.left<=0?'Czas minął!':pct>=90?'Świetnie!':pct>=70?'Dobra robota':'Trening czyni mistrza';
