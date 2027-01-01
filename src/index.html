@@ -84,14 +84,19 @@ footer a:hover{color:var(--ink)}
 .mode{--c:#555;--base:#fff;--ink2:#000;--k1:8%;--k2:14%;--k3:12%;--tx:color-mix(in srgb,var(--c) 80%,var(--ink2));background:color-mix(in srgb,var(--c) var(--k1),var(--base));color:var(--tx);border:2px solid color-mix(in srgb,var(--c) 70%,transparent);border-radius:18px;padding:16px 16px 14px;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:2px;position:relative;transition:transform .08s,background .15s}
 .mode strong{display:block;font-size:18px;padding-right:44px}
 .mode span{font-size:14px;color:var(--mut)}
-.mode::after{content:'▶';position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:13px}
-.mode:hover{background:color-mix(in srgb,var(--c) var(--k2),var(--base))}
-.mode:active{transform:scale(.98)}
+.mode::after{content:'▶\FE0E';transition:transform .15s,box-shadow .15s;position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:13px}
+.mode{transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
+.mode:hover:not(:disabled):not(.sptile){background:color-mix(in srgb,var(--c) var(--k2),var(--base));transform:translateY(-2px);box-shadow:0 6px 16px color-mix(in srgb,var(--c) 22%,transparent);border-color:var(--c)}
+.mode:hover:not(:disabled)::after{transform:scale(1.1);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 18%,transparent)}
+.mode:active:not(:disabled):not(.sptile){transform:scale(.98);box-shadow:none}
+.mode:focus-visible{outline:3px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:2px}
+.mode.sptile:hover{border-color:var(--c)}
 .mode.main{grid-column:1/-1;min-height:112px;background:color-mix(in srgb,var(--c) var(--k3),var(--base))}
 .mode.main strong{font-size:22px}
 .mode.half{grid-column:auto;padding:14px 12px 12px 14px}.mode.half strong{font-size:19px;padding-right:0;margin-top:8px}.mode.half::after{top:10px;right:10px;width:28px;height:28px;font-size:11px}
 .part{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 2px}.part>span{font-size:14px;font-weight:700;color:var(--mut)}
-.part .chip,.errbox .chip{min-height:36px;padding:6px 14px;font-weight:600}
+.part .chip,.errbox .chip{min-height:36px;padding:6px 14px;font-weight:600;transition:transform .1s,border-color .15s,background .15s}
+.chip:hover:not(:disabled){border-color:var(--ink)}.chip:active:not(:disabled){transform:scale(.95)}
 .part .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .errbox{grid-column:1/-1;border:2px solid color-mix(in srgb,#cc3340 60%,transparent);border-radius:18px;padding:12px 14px;background:color-mix(in srgb,#cc3340 7%,var(--card))}
 .errbox .eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.errbox strong{font-size:18px;color:color-mix(in srgb,#cc3340 85%,var(--ink))}.errbox .eh span{font-size:14px;color:var(--mut)}
@@ -109,7 +114,19 @@ footer a:hover{color:var(--ink)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}}
 :root[data-theme=dark] .mode{--base:#181c28;--ink2:#fff;--k1:16%;--k2:24%;--k3:22%;--tx:color-mix(in srgb,var(--c) 45%,#fff)}
 .part .chips [data-td]{font-weight:600}
-.mode[data-sp]{--c:#7a4fc4}.mode.sptile{cursor:default}.mode.sptile::after{display:none}.spact{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}@media (max-width:560px){.spact .lbl{display:none}.sptile .spact{flex-wrap:nowrap;gap:6px}.sptile .spact .chip{flex:1 1 0;min-width:0;padding:6px 0;font-size:17px;justify-content:center;text-align:center}}.spact .chip{min-height:38px;font-weight:700}.spact .chip.pri{background:var(--c);border-color:var(--c);color:#fff}
+.mode[data-sp]{--c:#7a4fc4}.mode.sptile{cursor:default}.mode.sptile::after{display:none}
+.spact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.ib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;min-width:42px;padding:0 14px;border-radius:21px;border:2px solid color-mix(in srgb,var(--c) 55%,transparent);background:var(--card);color:var(--c);font-weight:700;font-size:15px;cursor:pointer;transition:transform .12s,background .15s,color .15s,box-shadow .15s,border-color .15s}
+.ib svg{width:20px;height:20px;flex:none}
+.ib .lbl,.mode .ib .lbl{color:inherit;font-size:15px}
+.ib.pri{background:var(--c);border-color:var(--c);color:#fff}
+.ib:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in srgb,var(--c) 35%,transparent);border-color:var(--c)}
+.ib:not(.pri):hover:not(:disabled){background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.ib.pri:hover:not(:disabled){background:color-mix(in srgb,var(--c) 85%,#000)}
+.ib:active:not(:disabled){transform:scale(.94);box-shadow:none}
+.ib:focus-visible{outline:3px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:2px}
+.ib:disabled{opacity:.45;cursor:default}
+@media (max-width:560px){.sptile .lbl{display:none}.sptile .spact{flex-wrap:nowrap;gap:8px}.sptile .ib{flex:1 1 0;min-width:0;padding:0}}
 .spl{display:grid;gap:0;margin-top:10px}.spl label{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:16px;cursor:pointer}.spl input{width:20px;height:20px;accent-color:var(--ok)}.spl b{font-weight:700}.spl span{color:var(--mut);text-align:right;font-size:14.5px}.spl .bad b{color:var(--bad)}.spl .off{opacity:.45}.spl .off b{text-decoration:line-through}
 .mbar{display:flex;height:7px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:6px}.mbar i{display:block;height:100%}.mbar .k{background:var(--ok)}.mbar .x{background:var(--bad)}
 .spbar{font-size:14px;color:var(--mut);margin:8px 0 2px}.spbar:empty{display:none}.mode .mbar{margin-top:8px}
@@ -143,7 +160,7 @@ footer a:hover{color:var(--ink)}
     <div class="part"><span>Ile powtórek:</span><div class="chips" id="partChips"></div></div>
     <div class="errbox" id="errBox"><div class="eh"><strong>Moje błędy</strong><span id="errInfo"></span></div><div class="chips" id="errChips"></div></div>
     <button class="mode" data-mode="vmore" id="btnMore"><strong>Poćwicz więcej</strong><span id="moreInfo"></span></button>
-    <div class="mode sptile" id="btnSpell" data-sp="1" role="group"><strong>Trudna pisownia</strong><span id="spInfo"></span><div class="spact"><button class="chip pri" id="spPlay" title="Ćwicz (PL → FR)" aria-label="Ćwicz">▶<span class="lbl"> Ćwicz</span></button><button class="chip" id="spLearn" title="Nauka (przepisywanie)" aria-label="Nauka">✎<span class="lbl"> Nauka</span></button><button class="chip" id="spListBtn" title="Lista słów" aria-label="Lista">☰<span class="lbl"> Lista</span></button></div></div>
+    <div class="mode sptile" id="btnSpell" data-sp="1" role="group"><strong>Trudna pisownia</strong><span id="spInfo"></span><div class="spact"><button class="ib pri" id="spPlay" title="Ćwicz (PL → FR)" aria-label="Ćwicz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="lbl">Ćwicz</span></button><button class="ib" id="spLearn" title="Nauka (przepisywanie)" aria-label="Nauka"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.2 2.2 0 0 0-3.1-3.1L5 16.9V20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="lbl">Nauka</span></button><button class="ib" id="spListBtn" title="Lista słów" aria-label="Lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="4.5" cy="6.5" r="1.4" fill="currentColor"/><circle cx="4.5" cy="12" r="1.4" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.4" fill="currentColor"/></svg><span class="lbl">Lista</span></button></div></div>
     <div class="part"><span>Nowych słów:</span><div class="chips" id="moreChips"></div></div>
     <div class="part" id="todayRow"><span id="todayLbl">Dzisiejsze nowe:</span><div class="chips" id="todayChips"><button class="chip" data-td="learn">✎ Jak nauka</button><button class="chip" data-td="test">FR → PL i PL → FR</button></div></div>
   </div>
@@ -396,7 +413,7 @@ body.compact.inplay .mini{display:flex;align-items:center;gap:6px;font-size:11.5
 <section id="spell" class="dc hide">
   <button class="btn" id="spBack" style="margin-bottom:12px">← Wróć</button>
   <h2>Trudna pisownia</h2>
-  <div class="spact" style="margin:6px 0 4px"><button class="chip pri" id="spPlay2">▶ Ćwicz</button><button class="chip" id="spLearn2">✎ Nauka</button></div>
+  <div class="spact sp2" style="margin:6px 0 4px;--c:#7a4fc4"><button class="ib pri" id="spPlay2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg><span class="lbl">Ćwicz</span></button><button class="ib" id="spLearn2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.2 2.2 0 0 0-3.1-3.1L5 16.9V20z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="lbl">Nauka</span></button></div>
   <div class="spbar" id="spLast"></div>
   <div class="spl" id="spList"></div>
 </section>
@@ -941,14 +958,17 @@ function gItem(e,mode,retry){
 }
 /* nowe słowa: karta, potem FR→PL po ~2 kartach i PL→FR po ~5 */
 function weave(reviews,fresh){
-  const Q=[],pend=[];let i=0;
+  /* nowe słowo: przepisanie, FR → PL ok. 4 karty później, PL → FR ok. 9 kart później;
+     testy przeplatane z nowymi słowami i powtórkami (najwyżej jeden test z rzędu, dopóki jest czym przeplatać) */
+  const Q=[],pend=[];let i=0,lastTest=false;
   const tick=()=>pend.forEach(x=>x.cd--);
   while(reviews.length||fresh.length||pend.length){
-    const ready=pend.findIndex(x=>x.cd<=0);
-    if(ready>=0){Q.push(pend.splice(ready,1)[0].it)}
-    else if(fresh.length&&(i%2===0||!reviews.length)){const e=fresh.shift();Q.push({k:'intro',e});pend.push({cd:2,it:{k:'a',e}},{cd:5,it:{k:'p',e}})}
-    else if(reviews.length)Q.push(reviews.shift());
-    else{pend.sort((a,b)=>a.cd-b.cd);Q.push(pend.shift().it)}
+    pend.sort((a,b)=>a.cd-b.cd);
+    const ready=pend.length&&pend[0].cd<=0;
+    if(ready&&(!lastTest||(!fresh.length&&!reviews.length))){Q.push(pend.shift().it);lastTest=true}
+    else if(fresh.length&&(i%2===0||!reviews.length)){const e=fresh.shift();Q.push({k:'intro',e});pend.push({cd:4,it:{k:'a',e}},{cd:9,it:{k:'p',e}});lastTest=false}
+    else if(reviews.length){Q.push(reviews.shift());lastTest=false}
+    else if(pend.length){Q.push(pend.shift().it);lastTest=true}
     tick();i++;
   }
   return Q;
