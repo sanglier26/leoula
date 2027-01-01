@@ -100,7 +100,7 @@ footer a:hover{color:var(--ink)}
 .part .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .errbox{grid-column:1/-1;border:2px solid color-mix(in srgb,#cc3340 60%,transparent);border-radius:18px;padding:12px 14px;background:color-mix(in srgb,#cc3340 7%,var(--card))}
 .errbox .eh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.errbox strong{font-size:18px;color:color-mix(in srgb,#cc3340 85%,var(--ink))}.errbox .eh span{font-size:14px;color:var(--mut)}
-.errbox .chip{border-color:color-mix(in srgb,#cc3340 55%,transparent)}.errbox .chip.pri{background:#cc3340;color:#fff;border-color:#cc3340}
+.errbox .chip{background:color-mix(in srgb,#cc3340 80%,#fff);color:#fff;border-color:transparent;font-weight:700}.errbox .chip.pri{background:#cc3340;border-color:#cc3340}.errbox .chip:hover:not(:disabled){background:color-mix(in srgb,#cc3340 85%,#000);border-color:transparent;transform:translateY(-1px)}
 .errbox.off{opacity:.55}
 .sec small{font-size:12.5px;font-weight:500;color:var(--mut);margin-left:6px}
 .cats{display:grid;gap:8px}
@@ -119,9 +119,10 @@ footer a:hover{color:var(--ink)}
 .ib{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;min-width:36px;padding:0 14px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:var(--card);color:var(--c);font-weight:600;font-size:14px;cursor:pointer;transition:transform .12s,background .15s,color .15s,box-shadow .15s,border-color .15s}
 .ib svg{width:16px;height:16px;flex:none}
 .ib .lbl,.mode .ib .lbl{color:inherit;font-size:14px;font-weight:600}
-.ib.pri{background:var(--c);border-color:var(--c);color:#fff}
+.ib,.ib.pri{background:var(--c);border-color:var(--c);color:#fff}
+.ib:not(.pri){background:color-mix(in srgb,var(--c) 80%,#fff);border-color:transparent}
 .ib:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in srgb,var(--c) 35%,transparent);border-color:var(--c)}
-.ib:not(.pri):hover:not(:disabled){background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.ib:not(.pri):hover:not(:disabled){background:color-mix(in srgb,var(--c) 92%,#000)}
 .ib.pri:hover:not(:disabled){background:color-mix(in srgb,var(--c) 85%,#000)}
 .ib:active:not(:disabled){transform:scale(.94);box-shadow:none}
 .ib:focus-visible{outline:3px solid color-mix(in srgb,var(--c) 45%,transparent);outline-offset:2px}
